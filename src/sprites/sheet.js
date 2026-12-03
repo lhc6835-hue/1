@@ -85,7 +85,12 @@ export function bakeSheet(D, names = Object.keys(ANIMS), opts = {}) {
     const speed = mode === "walk" ? 68 * (D.gait?.speed ?? 1) : mode === "run" ? 128 : mode === "climb" ? 52 : 0;
     const fps = mode ? Math.round((speed / cycle) * n) : fps0;
     const poses = [];
-    for (let i = 0; i < n; i++) poses.push(fn(D, loop ? i / n : n > 1 ? i / (n - 1) : 0));
+    const armed = /^(attack|guard|skill)/.test(name);
+    for (let i = 0; i < n; i++) {
+      const P = fn(D, loop ? i / n : n > 1 ? i / (n - 1) : 0);
+      if (armed && !P.item) P.item = D.weapon || "sword";   // combat poses hold the equipped blade
+      poses.push(P);
+    }
     const chains = simChains(D, poses, 1 / fps, loop, ANIM_VEL[name] || [0, 0]);
     const rowsUsed = Math.ceil(n / COLS);
     const rows = {};
