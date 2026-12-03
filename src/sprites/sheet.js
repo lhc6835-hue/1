@@ -6,7 +6,7 @@
 // meta = { id, cell, anchor:[x,y], cols, anims: { name: { start, frames, fps, loop, mode, cycle, rows: { R: row, L: row } } } }
 
 import { paint, skeleton } from "./body.js";
-import { ANIMS, ANIM_VEL, walkCycle, runCycle } from "./anims.js";
+import { ANIMS, ANIM_VEL, ATTACKS, walkCycle, runCycle } from "./anims.js";
 import { CELL, FX, FY } from "./rig.js";
 
 export const COLS = 16;
@@ -83,12 +83,14 @@ export function bakeSheet(D, names = Object.keys(ANIMS), opts = {}) {
     const [fn, n, fps0, loop, mode] = def;
     const cycle = mode === "walk" ? walkCycle(D) : mode === "run" ? runCycle(D) : mode === "climb" ? 16 : 0;
     const speed = mode === "walk" ? 68 * (D.gait?.speed ?? 1) : mode === "run" ? 128 : mode === "climb" ? 52 : 0;
-    const fps = mode ? Math.round((speed / cycle) * n) : fps0;
+    const durs = mode === "keys" ? ATTACKS[name].map((k) => k[0]) : null;   // per-frame hold times (ms)
+    const fps = mode === "keys" ? Math.round((1000 * n) / durs.reduce((a, b) => a + b, 0)) : mode ? Math.round((speed / cycle) * n) : fps0;
     const poses = [];
     const armed = /^(attack|guard|skill)/.test(name);
     for (let i = 0; i < n; i++) {
-      const P = fn(D, loop ? i / n : n > 1 ? i / (n - 1) : 0);
+      const P = fn(D, mode === "keys" ? i : loop ? i / n : n > 1 ? i / (n - 1) : 0);
       if (armed && !P.item) P.item = D.weapon || "sword";   // combat poses hold the equipped blade
+      if (P.smear && poses.length) P.prev = poses[poses.length - 1];   // the smear is drawn from where the blade was
       poses.push(P);
     }
     const chains = simChains(D, poses, 1 / fps, loop, ANIM_VEL[name] || [0, 0]);
@@ -103,7 +105,7 @@ export function bakeSheet(D, names = Object.keys(ANIMS), opts = {}) {
       }
       row += rowsUsed;
     }
-    meta.anims[name] = { frames: n, fps, loop: !!loop, mode: mode || "time", cycle, rows };
+    meta.anims[name] = { frames: n, fps, loop: !!loop, mode: mode || "time", cycle, rows, ...(durs ? { durs } : {}) };
   }
   meta.rows = row;
   if (opts.raw) return { frames, meta };
@@ -113,6 +115,17 @@ export function bakeSheet(D, names = Object.keys(ANIMS), opts = {}) {
   const img = ctx.createImageData(CELL, CELL), u32 = new Uint32Array(img.data.buffer);
   for (const f of frames) { u32.set(f.d); ctx.putImageData(img, f.col * CELL, f.row * CELL); }
   return { canvas: cv, meta };
+}
+
+/** which frame of an animation is showing `ms` after it started (honors per-frame hold times) */
+export function frameAt(meta, anim, ms) {
+  const a = meta.anims[anim];
+  if (!a) return 0;
+  if (!a.durs) { const f = Math.floor((ms / 1000) * a.fps); return a.loop ? f % a.frames : Math.min(a.frames - 1, f); }
+  const total = a.durs.reduce((x, y) => x + y, 0);
+  let t = a.loop ? ms % total : Math.min(ms, total - 1);
+  for (let i = 0; i < a.durs.length; i++) { if (t < a.durs[i]) return i; t -= a.durs[i]; }
+  return a.frames - 1;
 }
 
 /** draw one frame of a baked sheet at a world feet position (screen coords already applied) */

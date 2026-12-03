@@ -137,35 +137,53 @@ function land(D, t) { const P = basePose(D); const k = t < 0.25 ? ease.out(t / 0
 function glide(D, t) { const s = Math.sin(t * TAU); const P = basePose(D); P.hip = H(D, -0.6); P.lean = 0.22; air(D, P, 1.2, 1.8, 0.2, -1.4); P.armN = [2.2 + s * 0.05, -0.3]; P.armF = [2.0 - s * 0.05, -0.3]; P.head = { tilt: -0.05 }; P.wing = 0.9; return P; }
 
 // ---------------------------------------------------------------- combat (sword)
-// each strike: anticipation (wind up, weight back) -> strike (fast, weight onto the front foot) -> follow-through
-function attack1(D, t) {
-  return keyed(D, [
-    [0, { lean: -0.06, hip: H(D, 0.8, -0.5), armN: [3.3, -0.5], armF: [-0.4, -0.5], itemA: -1.9, footN: [2.2, 0, 0], footF: [-2, 0, 0], head: { tilt: -0.05 } }],
-    [0.3, { lean: -0.1, hip: H(D, 1, -0.8), armN: [3.55, -0.7], armF: [-0.6, -0.6], itemA: -2.4, footN: [2.2, 0, 0], footF: [-2.2, 0, 0], head: { tilt: -0.08 } }],
-    [0.5, { lean: 0.3, hip: H(D, 2.2, 1.4), armN: [1.0, -0.15], armF: [-0.9, -0.5], itemA: 2.3, footN: [4, 0, 0], footF: [-2.6, 0, 0.3], head: { tilt: 0.1 }, gleam: 1 }],
-    [0.75, { lean: 0.26, hip: H(D, 2, 1.4), armN: [0.55, -0.2], armF: [-0.8, -0.5], itemA: 2.7, footN: [4, 0, 0], footF: [-2.6, 0, 0.3], head: { tilt: 0.08 } }],
-    [1, { lean: 0.1, hip: H(D, 0.8, 0.6), armN: [0.4, -0.4], armF: [-0.3, -0.4], itemA: 1.9, footN: [3, 0, 0], footF: [-2, 0, 0], head: { tilt: 0 } }],
-  ], t, (x) => x);
+// Timed key frames, not evenly spaced in-betweens. Each strike reads as: a held anticipation (weight back, body
+// coiled, blade cocked BEHIND the body) -> one smear frame where the hips and the step lead and the blade trails ->
+// contact -> a held follow-through past the target -> recovery to guard. Hips lead the shoulder, the shoulder
+// leads the arm, the arm leads the blade. The three hits of the combo travel different arcs:
+//   1. descending diagonal cut (high-back -> low-front), step in with the front foot
+//   2. rising backhand (low -> high-front), the body extends up onto the toes
+//   3. lunging thrust (coil low, then the whole body behind a straight line), long hold
+// frame = [ms, pose]; a pose may set smear: "arc" | "line" (drawn from the previous frame's blade).
+const GUARD = { lean: 0.06, hipDy: 1.2, hipDx: 0, armN: [0.9, -1.1], armF: [0.2, -0.9], itemA: 0.9, footN: [3, 0, 0], footF: [-2.6, 0, 0] };
+function pose(D, k) {
+  const P = basePose(D);
+  const g = { ...GUARD, ...k };
+  P.hip = H(D, g.hipDy, g.hipDx);
+  for (const key of ["lean", "twist", "armN", "armF", "itemA", "footN", "footF", "head", "gleam", "smear", "itemBehind", "breath"]) if (g[key] !== undefined) P[key] = g[key];
+  return P;
 }
-function attack2(D, t) {
-  return keyed(D, [
-    [0, { lean: 0.22, hip: H(D, 2, 0.8), armN: [0.5, -0.3], armF: [-0.6, -0.5], itemA: 2.6, footN: [3.2, 0, 0], footF: [-2.4, 0, 0.2] }],
-    [0.25, { lean: 0.3, hip: H(D, 2.6, 0.8), armN: [0.25, -0.2], armF: [-0.8, -0.5], itemA: 2.95, footN: [3.2, 0, 0], footF: [-2.4, 0, 0.2] }],
-    [0.5, { lean: -0.08, hip: H(D, 0, 1.6), armN: [2.9, -0.2], armF: [0.3, -0.8], itemA: 0.25, footN: [4.2, 0, 0], footF: [-2, 0, 0.3], head: { tilt: -0.15 }, gleam: 1 }],
-    [0.75, { lean: -0.1, hip: H(D, -0.2, 1.6), armN: [3.15, -0.3], armF: [0.3, -0.8], itemA: -0.15, footN: [4.2, 0, 0], footF: [-2, 0, 0.3], head: { tilt: -0.15 } }],
-    [1, { lean: 0.04, hip: H(D, 0.6, 0.8), armN: [2.2, -0.6], armF: [0, -0.5], itemA: 0.6, footN: [3, 0, 0], footF: [-2, 0, 0] }],
-  ], t, (x) => x);
-}
-function attack3(D, t) {
-  // the finisher: coil low and back, then a lunging thrust with the whole body behind it
-  return keyed(D, [
-    [0, { lean: 0.02, hip: H(D, 1.5, -1), armN: [-0.8, -1.4], armF: [0.6, -1.2], itemA: 1.6, footN: [2.6, 0, 0], footF: [-2.4, 0, 0] }],
-    [0.35, { lean: -0.05, hip: H(D, 3.4, -2), armN: [-1.2, -1.5], armF: [0.9, -1.3], itemA: 1.55, footN: [2.6, 0, 0], footF: [-3, 0, 0], head: { tilt: 0.1 } }],
-    [0.5, { lean: 0.45, hip: H(D, 3.2, 3.5), armN: [1.6, -0.05], armF: [-1.2, -0.3], itemA: 1.6, footN: [6.5, 0, 0], footF: [-3.5, 0, 0.6], head: { tilt: 0.12 }, gleam: 1 }],
-    [0.8, { lean: 0.42, hip: H(D, 3.2, 3.5), armN: [1.55, -0.05], armF: [-1.1, -0.3], itemA: 1.6, footN: [6.5, 0, 0], footF: [-3.5, 0, 0.6], head: { tilt: 0.12 } }],
-    [1, { lean: 0.12, hip: H(D, 1, 1.5), armN: [0.6, -0.5], armF: [-0.4, -0.4], itemA: 1.9, footN: [4, 0, 0], footF: [-2, 0, 0] }],
-  ], t, (x) => x);
-}
+export const ATTACKS = {
+  attack1: [
+    [90, {}],                                                                                                         // guard
+    [170, { hipDy: 1.6, hipDx: -1.0, lean: -0.12, twist: -0.9, armN: [3.5, -0.9], armF: [0.7, -0.6], itemA: -2.0, itemBehind: "body", footN: [3.2, 0, 0], footF: [-2.8, 0, 0], head: { tilt: -0.06 } }], // cocked high behind the shoulder
+    [40, { hipDy: 2.0, hipDx: 1.2, lean: 0.18, twist: 0.4, armN: [2.4, -0.4], armF: [-0.2, -0.6], itemA: 0.9, footN: [5.6, -0.6, -0.2], footF: [-2.8, 0, 0.15], smear: "arc" }], // hips + step lead, blade trails
+    [60, { hipDy: 2.6, hipDx: 2.0, lean: 0.34, twist: 0.9, armN: [1.3, -0.1], armF: [-0.8, -0.5], itemA: 2.2, footN: [6.0, 0, 0], footF: [-2.6, 0, 0.35], head: { tilt: 0.12 }, smear: "arc", gleam: 1 }], // contact
+    [150, { hipDy: 2.8, hipDx: 2.1, lean: 0.38, twist: 1.0, armN: [0.5, -0.2], armF: [-1.0, -0.5], itemA: 2.85, footN: [6.0, 0, 0], footF: [-2.6, 0, 0.4], head: { tilt: 0.14 } }], // follow-through, held
+    [100, { hipDy: 2.0, hipDx: 1.4, lean: 0.22, twist: 0.5, armN: [0.6, -0.6], armF: [-0.4, -0.6], itemA: 2.2, footN: [5.0, 0, 0], footF: [-2.4, 0, 0.1] }],
+    [90, { hipDx: 0.6, footN: [3.8, 0, 0], footF: [-2.4, 0, 0] }],                                                     // back to guard
+  ],
+  attack2: [
+    [70, { hipDy: 2.6, hipDx: 1.6, lean: 0.32, twist: 0.8, armN: [0.5, -0.3], armF: [-0.9, -0.5], itemA: 2.8, footN: [5.0, 0, 0], footF: [-2.6, 0, 0.3] }], // picks up from the low finish
+    [120, { hipDy: 3.0, hipDx: 0.8, lean: 0.24, twist: 1.1, armN: [-0.2, -0.9], armF: [-0.2, -0.6], itemA: -2.6, itemBehind: "body", footN: [5.0, 0, 0], footF: [-2.8, 0, 0.2], head: { tilt: 0.1 } }], // blade swept low and back
+    [40, { hipDy: 1.2, hipDx: 1.6, lean: 0.0, twist: 0.2, armN: [1.4, -0.3], armF: [-0.6, -0.5], itemA: 1.5, footN: [5.0, 0, 0], footF: [-2.4, -0.4, 0.4] }],
+    [60, { hipDy: -0.4, hipDx: 2.0, lean: -0.1, twist: -0.6, armN: [2.7, -0.1], armF: [-0.7, -0.5], itemA: 0.35, footN: [5.0, 0, 0], footF: [-2.2, -0.8, 0.6], head: { tilt: -0.14 }, smear: "arc", gleam: 1 }], // up on the toes
+    [140, { hipDy: -0.5, hipDx: 2.0, lean: -0.14, twist: -0.8, armN: [3.05, -0.15], armF: [-0.7, -0.5], itemA: -0.15, footN: [5.0, 0, 0], footF: [-2.2, -0.8, 0.6], head: { tilt: -0.16 } }],
+    [110, { hipDy: 1.0, hipDx: 1.4, lean: 0.02, twist: -0.2, armN: [2.0, -0.6], armF: [-0.4, -0.6], itemA: 0.5, footN: [4.4, 0, 0], footF: [-2.4, 0, 0] }],
+    [90, { hipDx: 0.6, footN: [3.8, 0, 0], footF: [-2.4, 0, 0] }],
+  ],
+  attack3: [
+    [80, {}],
+    [230, { hipDy: 4.0, hipDx: -1.6, lean: 0.12, twist: -1.0, armN: [-0.5, -1.7], armF: [1.4, -0.4], itemA: 1.57, footN: [3.4, 0, 0], footF: [-3.4, 0, 0], head: { tilt: 0.12 } }], // coil: blade drawn back level at the hip, free hand aims
+    [40, { hipDy: 3.0, hipDx: 2.2, lean: 0.36, twist: 0.4, armN: [0.9, -0.6], armF: [0.2, -0.6], itemA: 1.57, footN: [7.6, -1.0, -0.2], footF: [-3.6, 0, 0.3], smear: "line" }],
+    [70, { hipDy: 3.4, hipDx: 3.6, lean: 0.46, twist: 1.0, armN: [1.62, -0.02], armF: [-1.3, -0.3], itemA: 1.57, footN: [8.6, 0, 0], footF: [-3.6, 0, 0.6], head: { tilt: 0.1 }, gleam: 1 }], // full extension
+    [200, { hipDy: 3.5, hipDx: 3.7, lean: 0.47, twist: 1.0, armN: [1.62, -0.02], armF: [-1.35, -0.3], itemA: 1.57, footN: [8.6, 0, 0], footF: [-3.6, 0, 0.6], head: { tilt: 0.1 } }], // held
+    [130, { hipDy: 2.4, hipDx: 2.0, lean: 0.24, twist: 0.4, armN: [1.0, -0.6], armF: [-0.4, -0.6], itemA: 1.3, footN: [6.0, 0, 0], footF: [-3.0, 0, 0.2] }],
+    [110, { hipDx: 0.8, footN: [4.0, 0, 0], footF: [-2.6, 0, 0] }],
+  ],
+};
+const keyedAttack = (name) => (D, i) => pose(D, ATTACKS[name][i][1]);
+const attack1 = keyedAttack("attack1"), attack2 = keyedAttack("attack2"), attack3 = keyedAttack("attack3");
 function guard(D, t) { const P = basePose(D); P.hip = H(D, 1.8, -0.4); P.lean = -0.02; P.footN = [2.8, 0, 0]; P.footF = [-2.8, 0, 0]; P.armN = [1.1, -1.4]; P.armF = [0.8, -1.3]; P.itemA = 0.25 + Math.sin(t * TAU) * 0.02; P.head = { tilt: 0.05 }; return P; }
 function roll(D, t) { const P = basePose(D); P.hip = H(D, 7.5, 0); P.lean = 0.9; P.footN = [3, -3.5, 0.6]; P.footF = [1.8, -2.8, 0.6]; P.armN = [1.2, -1.6]; P.armF = [1.4, -1.6]; P.head = { tilt: 0.4 }; P.spin = Math.floor(t * 4); return P; }
 function hurt(D, t) {
@@ -284,7 +302,7 @@ function mine(D, t) { return swing2h(D, t, "pickaxe"); }
 export const ANIMS = {
   idle: [idle, 48, 10, true], walk: [walk, 16, 0, true, "walk"], run: [run, 12, 0, true, "run"],
   prejump: [prejump, 3, 24, false], rise: [rise, 2, 8, true], apex: [apex, 2, 10, true], fall: [fall, 4, 10, true], land: [land, 5, 20, false], glide: [glide, 4, 8, true],
-  attack1: [attack1, 7, 22, false], attack2: [attack2, 7, 22, false], attack3: [attack3, 9, 20, false], guard: [guard, 2, 4, true], roll: [roll, 8, 22, false],
+  attack1: [attack1, 7, 0, false, "keys"], attack2: [attack2, 7, 0, false, "keys"], attack3: [attack3, 7, 0, false, "keys"], guard: [guard, 2, 4, true], roll: [roll, 8, 22, false],
   hurt: [hurt, 4, 14, false], death: [death, 12, 10, false],
   interact: [interact, 6, 12, false], talk: [talk, 12, 8, true], gather: [gather, 9, 12, false], chop: [chop, 9, 12, true], mine: [mine, 9, 12, true],
   climb: [climb, 8, 0, true, "climb"], swim: [swim, 8, 8, true], skill: [skill, 8, 12, false],

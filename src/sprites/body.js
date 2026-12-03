@@ -48,6 +48,9 @@ export function paint(D, P, facing, chains = {}) {
   paintLeg(C, D, S.hipF, S.kneeF, S.ankleF, P.footF, -0.38, P, "F");
   // ---------- 3. gear on the back
   for (const g of D.gear || []) if (g.at === "back") paintGear(C, g, S, D, P);
+  // a blade cocked behind the body (attack wind-ups) sits behind the torso and head
+  const item0 = P.itemNone ? null : P.item || D.carry;
+  if (item0 && P.itemBehind === "body") paintItem(C, item0, S.handN, P.itemA ?? 0.3, P);
   // ---------- 4. torso and garments
   paintTorso(C, D, S, P);
   for (const ch of D.chains || []) if (ch.layer === "mid" && chains[ch.id]) drawChain(C, ch, chains[ch.id], D);
@@ -63,13 +66,58 @@ export function paint(D, P, facing, chains = {}) {
   if (D.wings) paintWings(C, D, S, P, "near");
   // ---------- 8. near arm and what it holds
   const item = P.itemNone ? null : P.item || D.carry;
-  if (item && P.itemHand !== "F" && P.itemBehind) paintItem(C, item, S.handN, P.itemA ?? 0.3, P);
+  if (item && P.smear && P.prev) paintSmear(C, D, S, P, item);
+  if (item && P.itemHand !== "F" && P.itemBehind === true) paintItem(C, item, S.handN, P.itemA ?? 0.3, P);
   paintArm(C, D, S.shN, S.elN, S.handN, 0, P, "N");
   if (item && P.itemHand !== "F" && !P.itemBehind) paintItem(C, item, S.handN, P.itemA ?? 0.3, P);
   if (item && P.itemHand === "F") paintItem(C, item, S.handF, P.itemA ?? 0.3, P);
   C.finish({ soft: D.soft });
   if (P.flash) for (let i = 0; i < C.d.length; i++) if (C.d[i] >>> 24) C.d[i] = mix(C.d[i], "#fff4f0", 0.75);
   return C;
+}
+
+// a smear: the swept area between where the blade was on the previous frame and where it is now. Arc smears sweep
+// around the shoulder (bright at the leading edge, thinning toward the trailing edge); line smears (thrusts) are
+// streaks along the blade's travel. Only drawn on strike frames, never on anticipation or recovery.
+function paintSmear(C, D, S, P, item) {
+  const L = item === "ironsword" ? 13 : 11;
+  const dirA = (a) => [Math.sin(a), -Math.cos(a)];
+  const S0 = skeleton(D, P.prev);
+  const tipOf = (Sx, a) => { const v = dirA(a); return [Sx.handN[0] + v[0] * L, Sx.handN[1] + v[1] * L]; };
+  const baseOf = (Sx, a) => { const v = dirA(a); return [Sx.handN[0] + v[0] * 3, Sx.handN[1] + v[1] * 3]; };
+  const t0 = tipOf(S0, P.prev.itemA ?? 0), t1 = tipOf(S, P.itemA ?? 0), b1 = baseOf(S, P.itemA ?? 0);
+  const LEAD = hex("#eef2f6"), MID = hex("#b8c6d4"), TAIL = hex("#7e90a6");
+  if (P.smear === "line") {
+    // streak lines behind the blade, length = how far the tip travelled
+    // two thin speed lines trailing the tip, one above the blade, one below; never over the body
+    const n = Math.ceil(Math.hypot(t1[0] - t0[0], t1[1] - t0[1]));
+    for (const [off, from] of [[-1.6, 0.3], [1.6, 0.6]]) for (let i = 0; i <= n; i++) {
+      const k = i / Math.max(1, n); if (k < from) continue;
+      const x = t0[0] + (t1[0] - t0[0]) * k, y = t0[1] + (t1[1] - t0[1]) * k + off, px = C.sx(x), py = C.sy(y);
+      if (!C.get(px, py)) C.put(px, py, k > 0.75 ? MID : TAIL);
+    }
+    return;
+  }
+  const o = S.shN;
+  const ang = (p) => Math.atan2(p[1] - o[1], p[0] - o[0]);
+  let a0 = ang(t0), a1 = ang(t1);
+  // sweep the short way round, in the direction the blade actually travelled
+  let d = a1 - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  // motion blur covers only the last part of the travel, not the whole path from the wind-up
+  const MAXD = 1.5; if (Math.abs(d) > MAXD) { a0 = a1 - Math.sign(d) * MAXD; d = Math.sign(d) * MAXD; }
+  const rOut = Math.hypot(t1[0] - o[0], t1[1] - o[1]) + 0.5, rIn = Math.max(2, Math.hypot(b1[0] - o[0], b1[1] - o[1]) - 0.5);
+  for (let py = 0; py < C.h; py++) for (let px = 0; px < C.w; px++) {
+    const mx = (px - 32) * C.f, my = py - 58;
+    const r = Math.hypot(mx - o[0], my - o[1]);
+    if (r < rIn || r > rOut) continue;
+    let e = Math.atan2(my - o[1], mx - o[0]) - a0; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
+    const k = d === 0 ? -1 : e / d;                 // 0 at the old blade, 1 at the new one
+    if (k < 0 || k > 1) continue;
+    const radial = (r - rIn) / (rOut - rIn);        // the smear is thick at the tip, thin toward the hilt
+    if (radial < 0.35 || radial < 1 - k * 1.25) continue;
+    if (C.get(px, py)) continue;
+    C.d[py * C.w + px] = (k > 0.78 && radial > 0.55 ? LEAD : k > 0.4 ? MID : TAIL);
+  }
 }
 
 function paintLeg(C, D, hip, knee, ankle, foot, bias, P, which) {
