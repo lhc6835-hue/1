@@ -8,6 +8,8 @@ import { renderTerrain, CHUNK } from "../art/terrain.js";
 import { makeBackdrop, makeClouds } from "../art/backdrop.js";
 import { growTree, growGiant, growBush, growFern, growRock, growLog, growStump, growMushrooms, grassTuft, flowerPatch } from "../art/flora.js";
 import { building, smallProp } from "../art/props.js";
+import { growTree2, growBough } from "../art/trees.js";
+import { buildSunlight, Motes } from "./sunlight.js";
 import { T } from "./tiles.js";
 import { M } from "./builder.js";
 
@@ -30,6 +32,8 @@ export class Area {
     this.autoDecorate();
     this.makeFront();
     this.makeRays();
+    this.sun = null;
+    if (!data.interior && data.biome !== "cave") { const t1 = performance.now(); this.sun = buildSunlight(this); this.motes = new Motes(this.sun); this.sunTime = performance.now() - t1; }
     this.buildTime = performance.now() - t0;
   }
 
@@ -61,7 +65,9 @@ export class Area {
       for (let c = c0; c <= c1; c++) bufs[c].stamp(r.buf, x0 - c * CHUNK, y0, flip);
     };
     this.anim = []; // animated props drawn live
+    this.trees = []; // v2 trees: drawn live so their crowns can sway over a still trunk
     for (const p of d.back) {
+      if (p.kind === "tree" || p.kind === "giant") { this.addTree(p); continue; }
       const r = this.sprite(p);
       if (p.dark) r.buf.tint((c) => shade(c, p.dark));
       stamp(back, r, p.x, p.y + (p.sink || 0), p.flip);
@@ -105,6 +111,36 @@ export class Area {
     this.backChunks = back.map((b) => b.toCanvas());
     this.midChunks = mid.map((b) => b.toCanvas());
   }
+  addTree(p) {
+    const MAP = { oak: ["spread", "rooted", "vined", "spread"], birch: ["slender", "sunleaf"], pine: ["conifer"], willow: ["vined"], dead: ["broken"] };
+    const s = (p.seed ?? Math.round(p.x * 7.3)) | 0;
+    const opts = MAP[p.species || "oak"] || ["spread"];
+    let type = p.type || (p.kind === "giant" ? "ancient" : opts[s % opts.length]);
+    if (type === "spread" && this.season === "spring" && rand(s, 2) > 0.7) type = "blossom";
+    const h = p.kind === "giant" ? Math.min(p.h || 300, 320) : p.type ? p.h || 140 : (p.h || 130) * 1.15;
+    const t = growTree2({ type, h, seed: s, pal: this.pal });
+    const toC = (b) => b.toCanvas();
+    this.trees.push({ x: p.x, y: p.y + (p.sink || 0), ax: t.ax, ay: t.ay, w: t.w, h: t.h, back: toC(t.back), wood: toC(t.wood), front: toC(t.front), mask: t.mask, ph: rand(s, 5) * 6.28, flip: !!p.flip, type });
+  }
+  /** a crown drawn in 3px strips, each nudged by the wind: the top moves most, the trunk not at all */
+  drawSway(ctx, img, t, sx, sy, time, wind) {
+    const amp = 0.6 + wind * 1.6, top = t.ay;
+    for (let y = 0; y < t.h; y += 3) {
+      const k = Math.max(0, (top - y) / top) ** 1.4;
+      const off = Math.round((Math.sin(time * 1.1 + t.ph + y * 0.018) + 0.5 * Math.sin(time * 2.3 + t.ph * 2 + y * 0.05)) * amp * k);
+      ctx.drawImage(img, 0, y, t.w, 3, sx + off, sy + y, t.w, 3);
+    }
+  }
+  drawTrees(ctx, cam, env) {
+    const time = env?.t || 0, wind = env?.wind ?? 0.3;
+    for (const t of this.trees) {
+      const sx = Math.round(t.x - t.ax - cam.x), sy = Math.round(t.y - t.ay - cam.y);
+      if (sx > W || sx + t.w < 0) continue;
+      this.drawSway(ctx, t.back, t, sx, sy, time * 0.9, wind);
+      ctx.drawImage(t.wood, sx, sy);
+      this.drawSway(ctx, t.front, t, sx, sy, time, wind);
+    }
+  }
   collectLights(p, r) {
     for (const l of r.lights || []) this.lights.push({ x: p.x + l.x, y: p.y + l.y, r: l.r, color: l.color, k: l.k, flicker: l.flicker, night: l.night, fire: l.fire });
     if (r.windows) for (const w of r.windows) this.lights.push({ x: p.x + w.x, y: p.y + w.y, r: 26, color: "#ffb060", k: 0.55, night: true, window: { x: p.x + w.x - w.w / 2, y: p.y + w.y - w.h / 2, w: w.w, h: w.h } });
@@ -139,31 +175,63 @@ export class Area {
   }
   // foreground: dark leaves hanging from the top and plants at the bottom, parallax 1.25
   makeFront() {
+    // the closest layer (parallax 1.3): boughs hanging into the top of the frame and fern/grass silhouettes along
+    // the bottom, placed in irregular clusters with long empty stretches so they frame the view instead of hiding it
     this.front = null;
     if (this.data.interior || this.data.biome === "village") return;
-    const f = 1.25, lw = Math.ceil(Math.max(0, this.Wpx - W) * f) + W, lh = Math.ceil(Math.max(0, this.Hpx - H) * f) + H;
+    // screen-anchored vertically (boughs hang from the top edge, plants grow from the bottom edge), parallax in x only
+    const f = 1.3, lw = Math.ceil(Math.max(0, this.Wpx - W) * f) + W, lh = H;
     const b = new ArtBuffer(lw, lh), rng = new Rng(this.data.w * 13);
-    const dark = this.data.biome === "cave" ? ["#06060a", "#0c0b12", "#13111a"] : [shade(this.pal.leaf[0], 0.45), shade(this.pal.leaf[0], 0.6), shade(this.pal.leaf[1], 0.55)];
-    for (let x = rng.range(40, 200); x < lw; x += rng.range(220, 420)) {
-      if (this.data.biome === "cave") {
-        const L = rng.range(30, 80), w0 = rng.range(8, 16);
-        for (let y = 0; y < L; y++) { const ww = w0 * (1 - y / L); for (let k = -ww; k <= ww; k++) b.px(x + k, y, dark[k < 0 ? 1 : 0]); }
-        continue;
+    if (this.data.biome === "cave") {
+      const dark = ["#06060a", "#0c0b12", "#13111a"];
+      for (let x = rng.range(40, 200); x < lw; x += rng.range(220, 420)) { const L = rng.range(30, 80), w0 = rng.range(8, 16); for (let y = 0; y < L; y++) { const ww = w0 * (1 - y / L); for (let k = -ww; k <= ww; k++) b.px(x + k, y, dark[k < 0 ? 1 : 0]); } }
+      this.front = { f, canvas: b.toCanvas(), w: lw, h: lh };
+      return;
+    }
+    // framing trunks: dark, out-of-focus columns that slide past faster than the world, far apart
+    const FG = ["#050909", "#0a1311", "#121f1a", "#1d3027"];
+    for (let x = rng.range(300, 520); x < lw; x += rng.range(560, 900)) {
+      const w = rng.range(16, 30), lean = rng.range(-0.05, 0.05);
+      for (let y = 0; y < lh; y++) {
+        const cx = x + lean * y + Math.sin(y * 0.02 + x) * 2;
+        for (let k = -w / 2; k <= w / 2; k++) {
+          const u = k / (w / 2), groove = noise2((cx + k) * 0.5, y * 0.05, 3) > 0.62;
+          b.px(cx + k, y, FG[u < -0.75 ? 3 : u < -0.4 ? 2 : groove ? 0 : 1]);
+        }
       }
-      // a leafy bough from the top edge
-      const len = rng.range(60, 130), dip = rng.range(10, 40);
-      for (let i = 0; i < len; i += 2) {
-        const t = i / len, bx = x + i - len / 2, by = dip * Math.sin(t * Math.PI) + 4;
-        b.disc(bx, by, rng.range(5, 11) * (1 - Math.abs(t - 0.5)), (dx, dy) => dark[dy < -0.3 ? 2 : dx < 0 ? 1 : 0]);
-        if (rng.chance(0.3)) for (let k = 0; k < rng.range(4, 14); k++) b.px(bx + Math.sin(k * 0.4) * 1, by + 6 + k, dark[1]);
+      // a few stubs and a hanging leaf spray catch some light on their upper edges
+      for (let i = 0; i < 2; i++) {
+        const sy = rng.range(20, 120), dir = rng.chance(0.5) ? 1 : -1, L = rng.range(12, 30);
+        for (let t = 0; t < L; t++) for (let q = -1; q <= 1; q++) b.px(x + dir * (w / 2 + t), sy + t * 0.35 + q, FG[q < 0 ? 2 : 1]);
+        for (let j = 0; j < 40; j++) { const lx = x + dir * (w / 2 + L) + rng.range(-8, 8), ly = sy + L * 0.35 + rng.range(-2, 12); b.px(lx, ly, FG[rng.chance(0.3) ? 3 : 2]); b.px(lx, ly + 1, FG[1]); }
       }
     }
-    // bottom plants (ferns/grass silhouettes)
-    for (let x = rng.range(0, 100); x < lw; x += rng.range(160, 360)) {
-      const n = rng.int(5, 9);
+    // a thin curtain of vines from the top edge here and there
+    for (let x = rng.range(60, 200); x < lw; x += rng.range(240, 480)) {
+      const n = rng.int(3, 7);
       for (let k = 0; k < n; k++) {
-        const a = -Math.PI / 2 + rng.range(-1, 1), L = rng.range(20, 46);
-        for (let i = 0; i < L; i++) { const t = i / L; const px = x + Math.cos(a) * i + t * t * 10 * Math.sign(Math.cos(a)), py = lh - 2 + Math.sin(a) * i + t * t * 8; b.px(px, py, dark[0]); b.px(px + 1, py, dark[0]); if (i % 3 === 0) b.px(px + 2, py + 1, dark[1]); }
+        const vx = x + k * rng.range(3, 9), L = rng.range(20, 70);
+        for (let y = 0; y < L; y++) { const sx = vx + Math.sin(y * 0.12 + k) * 1.2; b.px(sx, y, FG[1]); if (y % 4 === 1) b.px(sx + (y % 8 < 4 ? 1 : -1), y, FG[2]); }
+        b.px(vx, L, FG[3]);
+      }
+    }
+    // ground plants along the bottom of every screen band: fronds that arc up and fall over, grass blades between
+    const dark = ["#070d0c", "#0c1614", "#14221e"];
+    for (let x = rng.range(0, 120); x < lw; x += rng.range(200, 420)) {
+      {
+        const base = H + 2, n = rng.int(7, 12);
+        for (let k = 0; k < n; k++) {
+          const a0 = -Math.PI / 2 + rng.range(-1.1, 1.1), L = rng.range(26, 60), curl = rng.range(0.6, 1.6) * Math.sign(Math.cos(a0) + 0.01);
+          let px = x + rng.range(-6, 6), py = base, a = a0;
+          for (let i = 0; i < L; i++) {
+            a += curl * 0.035 * (i / L);
+            px += Math.cos(a); py += Math.sin(a);
+            const wdt = i < L * 0.7 ? 2 : 1;
+            for (let q = 0; q < wdt; q++) b.px(px + q, py, dark[i > L * 0.6 ? 2 : 1]);
+            if (i % 3 === 0 && i > 4) { const lx = Math.cos(a + 1.3) * 3, ly = Math.sin(a + 1.3) * 3; b.line(px, py, px + lx, py + ly + 1, dark[1]); b.line(px, py, px - lx, py - ly + 1, dark[0]); }
+          }
+        }
+        for (let g = 0; g < 14; g++) { const gx = x + rng.range(-20, 40), gh = rng.range(6, 18), lean = rng.range(-0.4, 0.4); for (let i = 0; i < gh; i++) b.px(gx + lean * i, base - i, dark[i > gh * 0.7 ? 2 : 0]); }
       }
     }
     this.front = { f, canvas: b.toCanvas(), w: lw, h: lh };
@@ -238,12 +306,38 @@ export class Area {
     }
   }
   chunkRange(cam) { return [Math.max(0, Math.floor(cam.x / CHUNK)), Math.min(this.terrain.chunks.length - 1, Math.floor((cam.x + W) / CHUNK))]; }
-  drawWorldBack(ctx, cam) {
+  drawWorldBack(ctx, cam, env) {
     const [a, b] = this.chunkRange(cam);
     for (let i = a; i <= b; i++) { const ch = this.terrain.chunks[i]; if (ch.bg) ctx.drawImage(ch.bg, ch.x - cam.x, -cam.y); }
+    this.drawTrees(ctx, cam, env);
     for (let i = a; i <= b; i++) ctx.drawImage(this.backChunks[i], i * CHUNK - cam.x, -cam.y);
   }
+  /** canopy light: ground shade/warmth (behind actors) */
+  drawSunGround(ctx, cam, env) {
+    if (!this.sun) return;
+    const k = clamp(env.sun * (1 - env.cloud * 0.7), 0, 1);
+    if (k < 0.05) return;
+    ctx.save(); ctx.globalAlpha = k; ctx.globalCompositeOperation = "source-atop";
+    ctx.drawImage(this.sun.ground, -Math.round(cam.x), -Math.round(cam.y));
+    ctx.restore();
+  }
+  /** canopy light: shafts and motes (in front of actors, additive) */
+  drawSunAir(ctx, cam, env, dt = 1 / 60) {
+    if (!this.sun) return;
+    const k = clamp(env.sun * (1 - env.cloud * 0.8), 0, 1) * (0.75 + env.fog * 0.8);
+    if (k < 0.03) return;
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    // the light breathes: two copies a pixel apart, fading against each other as leaves shift
+    const b = 0.5 + 0.5 * Math.sin(env.t * 0.45);
+    ctx.globalAlpha = Math.min(1, k * (0.6 + 0.4 * b));
+    ctx.drawImage(this.sun.shaft, -Math.round(cam.x), -Math.round(cam.y));
+    ctx.globalAlpha = Math.min(1, k * 0.4 * (1 - b));
+    ctx.drawImage(this.sun.shaft, -Math.round(cam.x) + 1, -Math.round(cam.y));
+    ctx.restore();
+    this.motes.draw(ctx, cam, env, dt);
+  }
   drawRays(ctx, cam, env) {
+    if (this.sun) return;
     if (!this.rays.length || env.sun < 0.05) return;
     const k0 = env.sun * (1 - env.cloud * 0.8) * (this.data.biome === "village" ? 0.6 : 1);
     if (k0 < 0.03) return;
@@ -275,6 +369,7 @@ export class Area {
   }
   /** dappled sun on surfaces under the rays */
   drawDapples(ctx, cam, env) {
+    if (this.sun) return;
     if (!this.rays.length || env.sun < 0.2) return;
     const k = env.sun * (1 - env.cloud) * 0.5;
     if (k < 0.05) return;
@@ -390,7 +485,7 @@ export class Area {
   }
   drawFront(ctx, cam, player) {
     if (!this.front) return;
-    const f = this.front, x = Math.round(cam.x * f.f), y = Math.round(cam.y * f.f);
+    const f = this.front, x = Math.round(cam.x * f.f), y = 0;
     // fade where the player is behind it
     const px = player.x - cam.x, py = player.y - cam.y;
     ctx.save();

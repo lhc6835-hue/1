@@ -23,9 +23,12 @@ export function forestEdge() {
   b.data.back.push({ kind: "tree", species: "oak", x: 183 * 8, y: 40 * 8, h: 160, seed: 41, thick: 0.16 });
 
   // trees in the playfield background: varied species, sizes and gaps, never on a grid
-  const trees = [[4, "oak", 120], [11, "birch", 100], [24, "oak", 150], [33, "pine", 130], [45, "oak", 110], [50, "birch", 90], [62, "willow", 105], [88, "oak", 140],
-    [92, "birch", 95], [108, "pine", 150], [113, "oak", 120], [160, "oak", 130], [166, "birch", 110], [192, "pine", 140], [200, "oak", 120], [212, "dead", 80], [218, "oak", 150], [236, "birch", 100], [244, "pine", 120]];
-  for (const [x, species, h] of trees) b.backProp("tree", x, { species, h, seed: x * 31 + 7 });
+  // trees in the playfield: each one a different build, never on a grid. The opening frame: an ancient tree owns the
+  // left, the path runs through the middle, and to the right the ground falls away so the valley opens up.
+  const trees = [[7, "ancient", 290], [27, "rooted", 150], [34, "conifer", 160], [44, "slender", 150], [49, "vined", 130],
+    [88, "spread", 150], [93, "sunleaf", 120], [108, "conifer", 170], [114, "broken", 110], [160, "spread", 150], [167, "slender", 140],
+    [192, "conifer", 160], [200, "vined", 140], [212, "broken", 90], [218, "rooted", 160], [236, "sunleaf", 120], [244, "conifer", 140]];
+  for (const [x, type, h] of trees) b.backProp("tree", x, { type, h, seed: x * 31 + 7 });
   for (const [x, w] of [[7, 20], [21, 16], [40, 22], [58, 18], [99, 14], [125, 20], [163, 18], [190, 24], [208, 16], [226, 20], [240, 18]]) b.backProp("bush", x, { w, seed: x * 5 });
   for (const x of [16, 36, 48, 65, 86, 116, 153, 172, 198, 232]) b.prop("fern", x);
   for (const [x, w, h] of [[28, 16, 9], [53, 10, 6], [84, 20, 11], [152, 12, 7], [205, 18, 10], [228, 9, 6]]) b.prop("rock", x, { w, h });

@@ -54,9 +54,9 @@ export const SKY = {
   night: ["#060816", "#0e1430", "#1c2448"],
   predawn: ["#121a3a", "#3a3a66", "#8a5a6a"],
   dawn: ["#3a5a96", "#a08ab4", "#f4b48a"],
-  morning: ["#3e86c8", "#7ab8e0", "#cfe8ee"],
-  day: ["#2e7ac8", "#68b0e4", "#bfe2f0"],
-  afternoon: ["#3a7cc0", "#7ab2dc", "#e4dcc0"],
+  morning: ["#6a92b0", "#a8c4cc", "#e6ecd8"],
+  day: ["#5c8cb4", "#9cc2d2", "#e2ead8"],
+  afternoon: ["#5e88ac", "#a4bccc", "#ece0c4"],
   dusk: ["#2c3a78", "#a0607a", "#f49a5a"],
   evening: ["#141a44", "#4a3a6a", "#b45a5a"],
 };

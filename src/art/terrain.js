@@ -111,14 +111,7 @@ function solidPixel(m, x, y, d, up, s, W, H, pal, data) {
         if (d <= 2 && m === M.CLIFF) c = pal.moss[3];
         return c;
       }
-      // dirt: strata, pebbles, rootlets, darker with depth, edges lit on the left
-      let k = 4 - Math.floor(deep * 3.2) - (d < 6 ? 0 : 0) + (n > 0.62 ? -1 : 0);
-      if (airL) k += 1; if (airR) k -= 1;
-      if (up <= 1) k -= 2;
-      const peb = noise2(x * 0.42, y * 0.42, 5);
-      if (peb > 0.86 && d > 4 && d < 40) return mix(pal.dirt[clamp(k + 1, 0, 5)], pal.rock[2 + (noise2(x * 0.42 - 0.6, y * 0.42 - 0.6, 5) < peb - 0.04 ? 1 : 0)], 0.45);
-      if (d > 3 && d < 22 && Math.abs(noise2(x * 0.08, y * 0.25, 13) - 0.5) < 0.018) return pal.bark[3];
-      return pal.dirt[clamp(k, 0, 5)];
+      return soilPixel(x, y, d, up, airL, airR, pal, data, grassD);
     }
     case M.CAVE: {
       let k = 3 - Math.floor(deep * 2.5) + (n > 0.6 ? 1 : 0) + (airL ? 1 : 0) - (airR ? 1 : 0) - (up <= 1 ? 1 : 0);
@@ -174,3 +167,84 @@ function bgPixel(k, x, y, pal) {
   }
   return "#101010";
 }
+
+// ------------------------------------------------------------------ soil v2
+// A cut through forest ground, top to bottom: grass cap -> dark humus threaded with roots -> warm loam with
+// embedded stones of every size -> cooler, darker subsoil where detail thins out into shadow. Band boundaries
+// follow the surface but wander; stones are placed by jittered cells (few large, many small), each one a lit
+// rounded shape with its own outline, not a noise speck.
+const SOIL = {
+  humus: ["#1a1214", "#261a18", "#33231d", "#412d22"],
+  loam: ["#1e1618", "#2c201c", "#3c2b22", "#4e3828", "#62462f", "#78583a"],
+  deep: ["#0f0c12", "#151118", "#1c161c", "#241c20"],
+  root: ["#3a2618", "#5a3c26", "#7a5434"],
+  stone: ["#1e1a1e", "#2e2a2c", "#433d3a", "#5c5650", "#787068", "#968e84"],
+};
+function stoneAt(x, y) {
+  // jittered cells at two scales: big boulders (rare) and pebbles (common)
+  let best = null;
+  for (const [cell, rMin, rMax, p0] of [[34, 4, 10, 0.3], [9, 1.2, 3.2, 0.32]]) {
+    const p = p0 * clamp(noise2(x * 0.012, y * 0.02, 31) * 2.2 - 0.55, 0, 1.4);   // stones gather in patches
+    const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const gx = cx + i, gy = cy + j;
+      if (rand(gx, gy, cell) > p) continue;
+      const sx = (gx + 0.2 + rand(gx, gy, cell + 1) * 0.6) * cell, sy = (gy + 0.2 + rand(gx, gy, cell + 2) * 0.6) * cell;
+      const r = rMin + rand(gx, gy, cell + 3) * (rMax - rMin), ry = r * (0.55 + rand(gx, gy, cell + 4) * 0.3);
+      const dx = (x + 0.5 - sx) / r, dy = (y + 0.5 - sy) / ry;
+      const wob = 1 + (noise2(x * 0.5, y * 0.5, gx * 7 + gy) - 0.5) * 0.35;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < wob && (!best || d2 < best.d2)) best = { d2, dx, dy, wob, big: cell === 30 };
+    }
+  }
+  return best;
+}
+function soilPixel(x, y, d, up, airL, airR, pal, data, cap) {
+  // boundaries wander along x
+  const w1 = noise1(x * 0.045, 3) * 5 + noise1(x * 0.2, 4) * 1.5, w2 = noise1(x * 0.02, 5) * 16 + noise1(x * 0.09, 6) * 4;
+  const dH = d - w1, dD = d - w2;
+  // edge light: faces cut to the left catch the sun, faces to the right sit in shadow
+  const edge = (airL ? 1 : 0) - (airR ? 1 : 0) - (up <= 1 ? 1 : 0);
+  // a shadow under the grass lip
+  if (d <= cap + 2) return SOIL.humus[d === cap + 1 ? 0 : 1];
+  if (up <= 1) return SOIL.deep[1];
+  const wet = data.waterBodies && data.waterBodies.some((w) => x > w.x0 - 14 && x < w.x1 + 14 && y > w.y0 - 6 && y < w.y1 + 26);
+  // stones (not in the humus, thinning out with depth)
+  if (dH > 8 && dD < 90) {
+    const st = stoneAt(x, y);
+    if (st) {
+      const nz = Math.sqrt(Math.max(0, 1 - st.d2 / st.wob));
+      const lit = -st.dx * -0.55 * -1 * 0 + (-st.dx * 0.55 - st.dy * 0.83) * 0.6 + nz * 0.5 - 0.1 - Math.min(0.5, dD / 140);
+      if (st.d2 > st.wob * 0.72) return SOIL.stone[clamp(Math.round(1 + lit * 1.2), 0, 2)];          // its outline / contact shadow
+      let k = clamp(Math.round(2 + lit * 3), 1, 5);
+      if (st.big && noise2(x * 0.35, y * 0.6, 4) > 0.68) k -= 1;                                     // cracks in boulders
+      if (st.big && st.dy < -0.4 && noise2(x * 0.3, y * 0.3, 9) > 0.55 && dH < 30) return pal.moss[1];
+      return wet ? mix(SOIL.stone[k], "#2a4a54", 0.25) : SOIL.stone[k];
+    }
+  }
+  // roots: wandering threads from the surface, thick near the top, fading with depth
+  if (dH > cap && dH < 34) {
+    const rn = noise2(x * 0.16 + noise1(y * 0.05, 8) * 2, y * 0.035, 21);
+    const thick = 0.035 * (1 - dH / 34) + 0.008;
+    if (Math.abs(rn - 0.5) < thick) return SOIL.root[clamp(Math.round(2 - dH / 14 + edge * 0.5), 0, 2)];
+  }
+  // bands
+  let col, k;
+  if (dH < 12) { k = 2 + Math.round(noise2(x * 0.2, y * 0.25, 6) * 1.4 - 0.5) + (edge > 0 ? 1 : 0); col = SOIL.humus[clamp(k, 0, 3)]; }
+  else if (dD < 46 - (BAYER4(x, y) < clamp((dD - 36) / 10) ? 99 : 0)) {
+    const t = (dD - 12) / 34;
+    k = 4 - Math.round(t * 2.2) + edge;
+    const grain = noise2(x * 0.4, y * 0.9, 12);
+    if (grain > 0.72) k -= 1; else if (grain < 0.12) k += 1;
+    // broken darker seams between loam layers (they pinch out, they don't run forever)
+    if (Math.abs(noise1(x * 0.03, 15) * 10 + 26 - dD) < 0.7 && noise1(x * 0.05, 16) > 0.45) k -= 1;
+    col = SOIL.loam[clamp(k, 0, 5)];
+  } else {
+    const t = clamp((dD - 46) / 50);
+    k = 3 - Math.round(t * 3) + (edge > 0 ? 1 : 0) + (noise2(x * 0.12, y * 0.12, 13) > 0.7 ? 1 : 0);
+    col = SOIL.deep[clamp(k, 0, 3)];
+  }
+  if (wet) col = mix(col, "#14262c", 0.3);
+  return col;
+}
+const BAYER4 = (x, y) => [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][((y & 3) << 2) | (x & 3)] / 16;

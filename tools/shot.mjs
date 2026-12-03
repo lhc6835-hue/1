@@ -9,7 +9,7 @@ const p = await b.newPage({ viewport: { width: +w, height: +h } });
 await attach(p);
 const errs = [];
 p.on("pageerror", (e) => errs.push(e.message));
-p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+p.on("console", (m) => (m.type() === "error" || process.env.LOG) && errs.push(m.text()));
 await p.goto(`${ORIGIN}/tools/lab.html?${qs}`);
 await p.waitForSelector("body[data-ready]", { timeout: 30000 }).catch(() => {});
 await p.locator("canvas").screenshot({ path: out });
