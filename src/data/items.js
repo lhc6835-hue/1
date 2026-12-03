@@ -1,0 +1,115 @@
+// Item database. Every item: name, kind, icon (shape + colors), price, description, and optional effects.
+// kinds: forage, fish, food, material, tool, quest, gift, furniture, equip, key
+// icon shapes are drawn by src/art/icons.js
+
+export const ITEMS = {
+  // ---- forage (Emerald Forest)
+  wildflower: { name: "들꽃", kind: "forage", icon: ["flower", "#c86a8a", "#e8a4b8"], price: 8, desc: "길가에 피는 작은 분홍 꽃. 선물로 무난하다.", gift: 1 },
+  herb: { name: "숲 허브", kind: "forage", icon: ["herb", "#4a7a3a", "#7aa85a"], price: 10, desc: "향이 진한 잎. 요리와 약에 두루 쓰인다." },
+  mushroom: { name: "갈색 버섯", kind: "forage", icon: ["mushroom", "#8a5a3a", "#d8c8a8"], price: 12, desc: "쓰러진 나무 근처에 자란다. 구우면 고소하다." },
+  berry: { name: "숲딸기", kind: "forage", icon: ["berry", "#9a2a3a", "#d85a6a"], price: 9, desc: "새콤한 붉은 열매. 날로 먹어도 된다.", food: { hp: 2, en: 4 } },
+  branch: { name: "마른 가지", kind: "material", icon: ["branch", "#6a4a2e", "#8a6a44"], price: 2, desc: "땔감이나 간단한 제작에 쓴다." },
+  dawnbell: { name: "새벽종꽃", kind: "forage", icon: ["bell", "#7a9ad8", "#d8e8ff"], price: 40, desc: "새벽에만 고개를 드는 희귀한 꽃. 해가 뜨면 오므라든다.", gift: 2 },
+  acorn: { name: "도토리", kind: "forage", icon: ["acorn", "#7a5a2e", "#a8844a"], price: 4, desc: "다람쥐가 좋아한다. 심으면 언젠가 나무가 된다." },
+  dew: { name: "이슬방울", kind: "material", icon: ["dew", "#6ab8d8", "#e0f8ff"], price: 15, desc: "고목의 잎에 맺힌 이슬. 아침에만 모을 수 있다." },
+  moss: { name: "부드러운 이끼", kind: "material", icon: ["moss", "#4a6a3a", "#7a9a5a"], price: 5, desc: "바위에서 떼어 낸 이끼. 침구나 장식에 쓴다." },
+  reed: { name: "갈대", kind: "material", icon: ["reed", "#8a8a4a", "#c8c07a"], price: 4, desc: "물가에서 자란다. 바구니를 엮을 수 있다." },
+  pinecone: { name: "솔방울", kind: "forage", icon: ["acorn", "#5a3e24", "#8a6440"], price: 3, desc: "잘 마르면 불쏘시개로 그만이다." },
+  stone: { name: "돌", kind: "material", icon: ["stone", "#6a6a72", "#9a9aa2"], price: 1, desc: "평범한 돌. 생각보다 쓸 데가 많다." },
+  clay: { name: "점토", kind: "material", icon: ["stone", "#8a5a42", "#b07a5a"], price: 6, desc: "계곡 물가의 붉은 흙. 화분이나 그릇을 빚는다." },
+  copper: { name: "구리 광석", kind: "material", icon: ["ore", "#7a4a2a", "#d88a4a"], price: 18, desc: "동굴 벽에 박힌 광석. 대장간에서 제련한다." },
+  glowcoal: { name: "반딧불 석탄", kind: "material", icon: ["coal", "#2a2a34", "#f0b040"], price: 30, desc: "속에서 약한 빛이 새어 나오는 석탄. 오래 탄다." },
+  crystal: { name: "푸른 수정", kind: "material", icon: ["crystal", "#3a72aa", "#9ad8f4"], price: 45, desc: "동굴 깊은 곳에서 자라는 수정. 기억을 비춘다는 말이 있다.", gift: 2 },
+  log: { name: "통나무", kind: "material", icon: ["log", "#6a4a2e", "#a8845a"], price: 6, desc: "쓰러진 나무에서 얻었다. 가구와 건축의 기본." },
+  plank: { name: "판자", kind: "material", icon: ["plank", "#8a6440", "#b88a5a"], price: 10, desc: "다듬은 나무판." },
+  rope: { name: "밧줄", kind: "material", icon: ["rope", "#8a7a5a", "#c4b088"], price: 12, desc: "갈대를 꼬아 만든 튼튼한 줄." },
+  cloth: { name: "천 조각", kind: "material", icon: ["cloth", "#6a7a8a", "#a8b8c4"], price: 14, desc: "부드러운 리넨." },
+  iron: { name: "철 주괴", kind: "material", icon: ["ingot", "#5a5e66", "#a4aab4"], price: 40, desc: "바렌이 제련한 철." },
+  feather: { name: "바람 깃털", kind: "key", icon: ["feather", "#d8d0b8", "#ffffff"], price: 0, desc: "높은 곳에 걸린 하얀 깃털. 다섯 개를 모으면 펠이 무언가를 만들어 준다고 했다." },
+  // ---- fish
+  minnow: { name: "은빛 피라미", kind: "fish", icon: ["fish", "#8a9aa8", "#d8e4ec"], price: 10, desc: "개울 어디에나 있다." },
+  trout: { name: "무지개송어", kind: "fish", icon: ["fish", "#6a8a6a", "#e8a0a0"], price: 28, desc: "맑은 물을 좋아한다. 아침에 잘 문다." },
+  perch: { name: "줄무늬농어", kind: "fish", icon: ["fish", "#7a8a3a", "#c8c87a"], price: 22, desc: "연못 가장자리에 숨어 있다." },
+  catfish: { name: "수염메기", kind: "fish", icon: ["fish", "#4a4a3a", "#8a8a6a"], price: 40, desc: "비 오는 날 밤에 나타난다." },
+  glowfin: { name: "빛지느러미", kind: "fish", icon: ["fish", "#2a5a7a", "#7ae8f8"], price: 90, desc: "동굴 지하수에 산다. 지느러미가 은은하게 빛난다." },
+  mooncarp: { name: "달잉어", kind: "fish", icon: ["fish", "#c8b878", "#fff4c8"], price: 300, desc: "하로가 평생 찾던 전설의 잉어. 보름 무렵 밤의 연못에서만 뛰어오른다.", legend: true },
+  eel: { name: "그늘장어", kind: "fish", icon: ["eel", "#3a3a4a", "#7a7a8a"], price: 35, desc: "폭포 아래 바위틈에 산다." },
+  oldboot: { name: "낡은 장화", kind: "material", icon: ["boot", "#4a3a2a", "#6a5a44"], price: 1, desc: "누군가의 추억일지도. 아니면 그냥 장화." },
+  // ---- food (cooking)
+  grilledfish: { name: "구운 생선", kind: "food", icon: ["plate", "#c8a070", "#e8d8b8"], price: 30, desc: "소금만 뿌려 구웠다.", food: { hp: 8, en: 15 } },
+  mushroomskewer: { name: "버섯 꼬치", kind: "food", icon: ["skewer", "#8a5a3a", "#d8b888"], price: 34, desc: "모닥불에 구운 버섯.", food: { hp: 6, en: 18 } },
+  berryjam: { name: "숲딸기 잼", kind: "food", icon: ["jar", "#9a2a3a", "#e8d8c8"], price: 40, desc: "달콤하다. 코코가 좋아한다.", food: { hp: 4, en: 12 }, gift: 1 },
+  herbtea: { name: "허브차", kind: "food", icon: ["cup", "#6a8a4a", "#e8e0c8"], price: 25, desc: "마음이 차분해진다.", food: { hp: 3, en: 20 }, buff: "calm" },
+  forestStew: { name: "숲 스튜", kind: "food", icon: ["bowl", "#8a5a2e", "#d8a060"], price: 70, desc: "버섯, 허브, 생선이 들어간 진한 스튜. 미나의 할머니 조리법.", food: { hp: 20, en: 40 }, gift: 2 },
+  fishsoup: { name: "생선 수프", kind: "food", icon: ["bowl", "#8a9aa8", "#e8e8d8"], price: 55, desc: "뼈까지 우려낸 맑은 수프. 몸이 따뜻해진다.", food: { hp: 14, en: 30 }, buff: "warm" },
+  honeybread: { name: "꿀빵", kind: "food", icon: ["bread", "#b08040", "#e8c078"], price: 45, desc: "여관에서 파는 빵.", food: { hp: 10, en: 25 } },
+  dawnsalad: { name: "새벽 샐러드", kind: "food", icon: ["bowl", "#5a8a4a", "#d8e8ff"], price: 120, desc: "새벽종꽃을 곁들인 샐러드. 먹으면 잠깐 바람처럼 가벼워진다.", food: { hp: 10, en: 40 }, buff: "swift" },
+  glowpie: { name: "반짝 파이", kind: "food", icon: ["pie", "#a8743a", "#9ad8f4"], price: 160, desc: "수정 가루를 살짝 뿌린 파이. 어둠 속에서 은은하게 빛난다.", food: { hp: 25, en: 50 }, buff: "glow" },
+  // ---- crafted
+  basket: { name: "갈대 바구니", kind: "furniture", icon: ["basket", "#8a7a4a", "#c8b07a"], price: 30, desc: "집에 두면 아늑하다." },
+  stool: { name: "나무 의자", kind: "furniture", icon: ["chair", "#6a4a2e", "#a8845a"], price: 40, desc: "단단한 원목 의자.", furniture: "chair" },
+  smalltable: { name: "작은 탁자", kind: "furniture", icon: ["table", "#6a4a2e", "#a8845a"], price: 60, desc: "차 한잔 놓기 좋은 탁자.", furniture: "table" },
+  plantpot: { name: "화분", kind: "furniture", icon: ["pot", "#8a5a42", "#5a8a4a"], price: 35, desc: "점토로 빚은 화분.", furniture: "plantpot" },
+  lanternpost: { name: "등불", kind: "furniture", icon: ["lantern", "#5a4a3a", "#ffc060"], price: 70, desc: "반딧불 석탄이 들어 있어 밤새 빛난다.", furniture: "lanternpost" },
+  shelf: { name: "책장", kind: "furniture", icon: ["shelf", "#6a4a2e", "#c8b88a"], price: 80, desc: "책과 추억을 꽂아 둘 곳.", furniture: "shelf" },
+  rug: { name: "직조 깔개", kind: "furniture", icon: ["cloth", "#8a4a3a", "#c8a070"], price: 50, desc: "바닥이 따뜻해 보인다.", furniture: "rug" },
+  painting: { name: "풍경화", kind: "furniture", icon: ["frame", "#6a4a2e", "#6aa8c8"], price: 90, desc: "솔빛 마을의 언덕을 그린 그림.", furniture: "painting" },
+  flowerbox: { name: "꽃상자", kind: "furniture", icon: ["pot", "#6a4a2e", "#c86a8a"], price: 45, desc: "창가에 두면 좋다.", furniture: "flowerbox" },
+  bed: { name: "이끼 침대", kind: "furniture", icon: ["bed", "#6a4a2e", "#7a9a5a"], price: 120, desc: "푹 자면 기운이 회복된다.", furniture: "bed" },
+  trophy: { name: "달잉어 박제", kind: "furniture", icon: ["fish", "#c8b878", "#fff4c8"], price: 0, desc: "전설을 낚은 증거.", furniture: "trophy" },
+  candle: { name: "양초", kind: "furniture", icon: ["candle", "#e8d8b8", "#ffc060"], price: 15, desc: "작은 불빛.", furniture: "candle" },
+  // ---- tools & equipment
+  rod: { name: "낚싯대", kind: "tool", icon: ["rod", "#8a6a44", "#d8d8d8"], price: 0, desc: "하로에게 받은 오래된 낚싯대. 물가에서 Q로 던진다.", tool: "rod" },
+  axe: { name: "손도끼", kind: "tool", icon: ["axe", "#6a4a2e", "#a4aab4"], price: 0, desc: "쓰러진 통나무와 그루터기를 다듬는다.", tool: "axe" },
+  pickaxe: { name: "곡괭이", kind: "tool", icon: ["pick", "#6a4a2e", "#a4aab4"], price: 0, desc: "광석과 수정을 캔다.", tool: "pickaxe" },
+  sword: { name: "순례자의 검", kind: "equip", slot: "weapon", icon: ["sword", "#a4aab4", "#6a4a2e"], price: 0, desc: "세라핀이 맡긴 가벼운 검. 공격력 +2", atk: 2 },
+  ironsword: { name: "철검", kind: "equip", slot: "weapon", icon: ["sword", "#c4cad4", "#4a3a2a"], price: 220, desc: "바렌이 벼린 검. 공격력 +4", atk: 4 },
+  leathervest: { name: "가죽 조끼", kind: "equip", slot: "body", icon: ["vest", "#6a4a2e", "#8a6a44"], price: 120, desc: "방어력 +2", def: 2 },
+  mosscharm: { name: "이끼 부적", kind: "equip", slot: "charm", icon: ["ring", "#4a6a3a", "#9ad87a"], price: 150, desc: "가만히 서 있으면 체력이 천천히 차오른다.", regen: 1 },
+  vinegloves: { name: "덩굴 장갑", kind: "key", icon: ["gloves", "#4a6a3a", "#8aa85a"], price: 0, desc: "바렌이 반딧불 석탄으로 만들어 준 장갑. 덩굴 벽을 오를 수 있다.", ability: "vine" },
+  glidecloak: { name: "바람 망토", kind: "key", icon: ["cloak", "#5a7a9a", "#d8e8f4"], price: 0, desc: "펠이 바람 깃털로 엮은 망토. 공중에서 점프를 누르고 있으면 활공한다.", ability: "glide" },
+  memorylantern: { name: "기억의 등불", kind: "key", icon: ["lantern", "#3a5a7a", "#9af0ff"], price: 0, desc: "유적에서 얻은 등불. R로 비추면 숨겨진 기억과 다리가 드러난다.", ability: "lantern" },
+  // ---- quest
+  letter: { name: "늦은 편지", kind: "quest", icon: ["letter", "#d8c8a0", "#8a2a2a"], price: 0, desc: "봉인이 반쯤 녹아내린 편지. 받는 이: '솔빛 마을, 오르다에게'. 날짜는 40년 전이다." },
+  page1: { name: "연대기 1쪽", kind: "quest", icon: ["page", "#d8c8a0", "#6a5a44"], price: 0, desc: "「첫 번째 종이 울렸을 때 숲은 아직 이름이 없었다…」" },
+  page2: { name: "연대기 2쪽", kind: "quest", icon: ["page", "#d8c8a0", "#6a5a44"], price: 0, desc: "「…약속을 지킨 자는 돌에 이름을 새겼고, 어긴 자는 이름을 잃었다…」" },
+  page3: { name: "연대기 3쪽", kind: "quest", icon: ["page", "#d8c8a0", "#6a5a44"], price: 0, desc: "「…이끼 파수꾼은 잠들지 않는다. 마지막 약속이 돌아올 때까지…」" },
+  page4: { name: "연대기 4쪽", kind: "quest", icon: ["page", "#d8c8a0", "#6a5a44"], price: 0, desc: "「…빈터의 다리는 기억하는 자에게만 보인다.」" },
+  page5: { name: "연대기 5쪽", kind: "quest", icon: ["page", "#d8c8a0", "#6a5a44"], price: 0, desc: "「…우리는 잊기로 했다. 그것이 숲을 지키는 유일한 길이었기에.」" },
+  toy: { name: "나무 여우 인형", kind: "quest", icon: ["toy", "#c8743a", "#f0e0c8"], price: 0, desc: "노엘이 잃어버린 인형. 귀 한쪽이 닳았다." },
+  token: { name: "파수꾼의 증표", kind: "quest", icon: ["ring", "#5a7a5a", "#d8c878"], price: 0, desc: "이끼 덮인 돌 반지. 세라핀이 '싸우지 않고 지나가는 법'이라고 했다." },
+  glyphrub: { name: "문양 탁본", kind: "quest", icon: ["page", "#c8c0a8", "#3a6a8a"], price: 0, desc: "세 개의 비석 문양을 옮겨 그린 종이." },
+  wardenheart: { name: "파수꾼의 심장석", kind: "quest", icon: ["crystal", "#3a6a3a", "#b8f0a8"], price: 0, desc: "따뜻하게 맥동하는 녹색 돌." },
+  echoshard: { name: "메아리 조각", kind: "gift", icon: ["crystal", "#6a5a9a", "#e8d8ff"], price: 0, desc: "누군가의 기억이 굳은 조각. 귀에 대면 목소리가 들린다." },
+};
+
+export function item(id) { return ITEMS[id] || { name: id, kind: "material", icon: ["stone", "#888", "#aaa"], price: 0, desc: "" }; }
+
+// cooking (campfire / kitchen): ingredients -> result. "any_fish" matches any fish.
+export const RECIPES = [
+  { id: "grilledfish", needs: { any_fish: 1 }, station: "fire", time: 2.2 },
+  { id: "mushroomskewer", needs: { mushroom: 2, branch: 1 }, station: "fire", time: 2.0 },
+  { id: "herbtea", needs: { herb: 2, dew: 1 }, station: "fire", time: 1.8 },
+  { id: "berryjam", needs: { berry: 4 }, station: "kitchen", time: 2.6 },
+  { id: "fishsoup", needs: { any_fish: 2, herb: 1 }, station: "kitchen", time: 3.0 },
+  { id: "forestStew", needs: { mushroom: 2, herb: 2, any_fish: 1 }, station: "kitchen", time: 3.4, learn: "stew" },
+  { id: "dawnsalad", needs: { dawnbell: 1, herb: 1, berry: 2 }, station: "kitchen", time: 2.4, learn: "dawnsalad" },
+  { id: "glowpie", needs: { crystal: 1, berry: 3, acorn: 2 }, station: "kitchen", time: 3.6, learn: "glowpie" },
+];
+
+// crafting (workbench)
+export const CRAFTS = [
+  { id: "plank", needs: { log: 1 }, count: 2 },
+  { id: "rope", needs: { reed: 3 } },
+  { id: "basket", needs: { reed: 4, rope: 1 } },
+  { id: "stool", needs: { plank: 2, branch: 2 } },
+  { id: "smalltable", needs: { plank: 4 } },
+  { id: "plantpot", needs: { clay: 2, wildflower: 1 } },
+  { id: "flowerbox", needs: { plank: 1, wildflower: 3 } },
+  { id: "candle", needs: { branch: 1, moss: 1 } },
+  { id: "rug", needs: { cloth: 2, reed: 2 } },
+  { id: "shelf", needs: { plank: 5, rope: 1 } },
+  { id: "lanternpost", needs: { plank: 2, glowcoal: 1, stone: 2 } },
+  { id: "bed", needs: { plank: 4, moss: 4, cloth: 1 } },
+  { id: "mosscharm", needs: { moss: 5, crystal: 1, rope: 1 }, learn: "charm" },
+];

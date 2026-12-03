@@ -1,0 +1,412 @@
+// Area runtime: builds and caches all art for one map (terrain, backdrop, props), then draws its layers.
+// Static art is baked into chunk canvases; living things (grass, water, falls, light, fog) are drawn per frame.
+
+import { W, H, TILE, Rng, rand, noise1, noise2, clamp, mix, shade, hex, css, cssA, makeCanvas, lerp } from "../core/util.js";
+import { ArtBuffer, lightSprite } from "../engine/art.js";
+import { seasonPal } from "../art/palette.js";
+import { renderTerrain, CHUNK } from "../art/terrain.js";
+import { makeBackdrop, makeClouds } from "../art/backdrop.js";
+import { growTree, growGiant, growBush, growFern, growRock, growLog, growStump, growMushrooms, grassTuft, flowerPatch } from "../art/flora.js";
+import { building, smallProp } from "../art/props.js";
+import { T } from "./tiles.js";
+import { M } from "./builder.js";
+
+const FLORA = new Set(["tree", "giant", "bush", "berrybush", "fern", "rock", "log", "stump", "mushrooms", "flowers"]);
+
+export class Area {
+  constructor(data, season, seed = 1) {
+    this.data = data;
+    this.map = data.tiles;
+    this.season = season;
+    this.pal = seasonPal(season);
+    this.Wpx = data.w * TILE; this.Hpx = data.h * TILE;
+    const t0 = performance.now();
+    this.terrain = renderTerrain(data, this.pal);
+    this.backdrop = makeBackdrop(data, this.pal, seed + data.w);
+    this.clouds = data.biome === "cave" || data.interior ? [] : makeClouds(seed);
+    this.lights = [...data.lights];
+    this.buildings = [];
+    this.bakeDecor();
+    this.autoDecorate();
+    this.makeFront();
+    this.makeRays();
+    this.buildTime = performance.now() - t0;
+  }
+
+  // ---- static decor: back (behind terrain) and mid (on the ground, behind characters)
+  sprite(p) {
+    const pal = this.pal, s = (p.seed ?? Math.round(p.x * 7.3)) | 0;
+    switch (p.kind) {
+      case "tree": return growTree({ species: p.species || "oak", h: p.h, seed: s, pal, blossom: this.season === "spring" && p.blossom !== false && rand(s) > 0.6, thick: p.thick });
+      case "giant": return growGiant({ seed: s, pal, h: p.h || p.y + 40, w: p.w || 44 });
+      case "bush": return growBush(s, pal, p.w || 18, false);
+      case "berrybush": return growBush(s, pal, p.w || 18, true);
+      case "fern": return growFern(s, pal);
+      case "rock": return growRock(s, pal, p.w || 14, p.h || 9, p.mossy !== false);
+      case "log": return growLog(s, pal, p.len || 40);
+      case "stump": return growStump(s, pal);
+      case "mushrooms": return growMushrooms(s, p.variant || "brown");
+      case "flowers": return flowerPatch(s, pal);
+      case "building": return building(p.type, s, pal);
+      default: return smallProp(p.kind, s, pal);
+    }
+  }
+  bakeDecor() {
+    const d = this.data, nC = Math.ceil(this.Wpx / CHUNK);
+    const mk = () => Array.from({ length: nC }, (_, i) => new ArtBuffer(Math.min(CHUNK, this.Wpx - i * CHUNK), this.Hpx));
+    const back = mk(), mid = mk();
+    const stamp = (bufs, r, x, y, flip) => {
+      const x0 = Math.round(x - (flip ? r.buf.w - r.ax : r.ax)), y0 = Math.round(y - r.ay);
+      const c0 = Math.max(0, Math.floor(x0 / CHUNK)), c1 = Math.min(nC - 1, Math.floor((x0 + r.buf.w) / CHUNK));
+      for (let c = c0; c <= c1; c++) bufs[c].stamp(r.buf, x0 - c * CHUNK, y0, flip);
+    };
+    this.anim = []; // animated props drawn live
+    for (const p of d.back) {
+      const r = this.sprite(p);
+      if (p.dark) r.buf.tint((c) => shade(c, p.dark));
+      stamp(back, r, p.x, p.y + (p.sink || 0), p.flip);
+      this.collectLights(p, r);
+    }
+    for (const p of d.props) {
+      if (["vine", "memorybridge", "thorns", "waterfall", "glowcrystal", "fireflyjar"].includes(p.kind)) { this.anim.push(p); continue; }
+      const r = this.sprite(p);
+      stamp(p.layer === "back" ? back : mid, r, p.x, p.y + (p.sink || 0), p.flip);
+      this.collectLights(p, r);
+      if (p.kind === "building") this.buildings.push({ ...p, door: r.door, windows: r.windows, w: r.w });
+    }
+    // ladders, bridges and platform planks
+    for (const l of d.ladders) for (let y = l.y0 * TILE; y < (l.y1 + 1) * TILE; y++) {
+      const x = l.x * TILE, c = Math.floor(x / CHUNK), b = mid[c], lx = x - c * CHUNK;
+      b.px(lx + 1, y, "#4a3222"); b.px(lx + 6, y, "#3a2618");
+      if (y % 4 === 0) b.hline(lx + 1, lx + 6, y, "#7e5a3e");
+    }
+    for (let ty = 0; ty < this.map.h; ty++) for (let tx = 0; tx < this.map.w; tx++) {
+      const t = this.map.get(tx, ty);
+      if (t !== T.PLATFORM) continue;
+      const inBridge = d.bridges.some((br) => tx * TILE >= br.x0 && tx * TILE < br.x1 && ty * TILE === br.y);
+      const x = tx * TILE, y = ty * TILE, c = Math.floor(x / CHUNK), b = mid[c], lx = x - c * CHUNK;
+      const branch = this.map.mat(tx, ty) === M.SOIL;
+      for (let i = 0; i < TILE; i++) {
+        if (branch) { b.px(lx + i, y, this.pal.moss[3]); b.px(lx + i, y + 1, this.pal.bark[3]); b.px(lx + i, y + 2, this.pal.bark[2]); b.px(lx + i, y + 3, this.pal.bark[1]); continue; }
+        const seam = (x + i) % 6 === 0;
+        b.px(lx + i, y, seam ? "#3a2618" : "#9a7450"); b.px(lx + i, y + 1, seam ? "#2a1a10" : "#6e4e34"); b.px(lx + i, y + 2, "#3a2618");
+      }
+      if (!inBridge && !branch && this.map.get(tx - 1, ty) !== T.PLATFORM) { b.vline(lx + 1, y + 3, y + 7, "#3a2618"); }
+    }
+    for (const br of d.bridges) if (br.style === "rope") {
+      // sagging rope rails
+      for (let x = br.x0; x < br.x1; x++) {
+        const t = (x - br.x0) / (br.x1 - br.x0), sag = Math.sin(t * Math.PI) * 4;
+        const c = Math.floor(x / CHUNK), b = mid[c], lx = x - c * CHUNK;
+        b.px(lx, br.y - 9 + sag, "#8a7a5a");
+        if ((x - br.x0) % 12 === 0) b.vline(lx, br.y - 9 + sag, br.y, "#6a5a40");
+      }
+    }
+    this.backChunks = back.map((b) => b.toCanvas());
+    this.midChunks = mid.map((b) => b.toCanvas());
+  }
+  collectLights(p, r) {
+    for (const l of r.lights || []) this.lights.push({ x: p.x + l.x, y: p.y + l.y, r: l.r, color: l.color, k: l.k, flicker: l.flicker, night: l.night, fire: l.fire });
+    if (r.windows) for (const w of r.windows) this.lights.push({ x: p.x + w.x, y: p.y + w.y, r: 26, color: "#ffb060", k: 0.55, night: true, window: { x: p.x + w.x - w.w / 2, y: p.y + w.y - w.h / 2, w: w.w, h: w.h } });
+  }
+  // grass tufts and flowers scattered on open soil surfaces (deterministic)
+  autoDecorate() {
+    this.tufts = [];
+    if (this.data.interior || this.data.biome === "cave") return;
+    const tuftCache = [];
+    for (let i = 0; i < 10; i++) tuftCache.push(grassTuft(i + 5, this.pal, 5 + (i % 4) * 2));
+    this.tuftSprites = tuftCache.map((t) => ({ ax: t.ax, ay: t.ay, frames: t.frames.map((f) => f.toCanvas()) }));
+    for (let x = 4; x < this.Wpx - 4; x += 3) {
+      const tx = Math.floor(x / TILE);
+      let sy = null;
+      for (let ty = 1; ty < this.map.h; ty++) {
+        const t = this.map.get(tx, ty), m = this.map.mat(tx, ty);
+        if (t === T.SOLID || (t >= 2 && t <= 7)) {
+          if (m === M.SOIL || m === M.MOSSSTONE) sy = this.surfaceY(x, ty);
+          break;
+        }
+      }
+      if (sy === null) continue;
+      const dens = noise1(x * 0.02, 7);
+      if (dens < 0.42 || rand(x, 3) > dens) continue;
+      this.tufts.push({ x, y: sy + 1, s: Math.floor(rand(x, 9) * this.tuftSprites.length), ph: rand(x, 4) * 6 });
+    }
+  }
+  surfaceY(x, ty) {
+    const t = this.map.get(Math.floor(x / TILE), ty);
+    if (t >= 2 && t <= 7) { const lx = x - Math.floor(x / TILE) * TILE; const st = { 2: TILE - lx, 3: lx, 4: TILE - lx / 2, 5: TILE / 2 - lx / 2, 6: lx / 2, 7: TILE / 2 + lx / 2 }[t]; return ty * TILE + st; }
+    return ty * TILE;
+  }
+  // foreground: dark leaves hanging from the top and plants at the bottom, parallax 1.25
+  makeFront() {
+    this.front = null;
+    if (this.data.interior || this.data.biome === "village") return;
+    const f = 1.25, lw = Math.ceil(Math.max(0, this.Wpx - W) * f) + W, lh = Math.ceil(Math.max(0, this.Hpx - H) * f) + H;
+    const b = new ArtBuffer(lw, lh), rng = new Rng(this.data.w * 13);
+    const dark = this.data.biome === "cave" ? ["#06060a", "#0c0b12", "#13111a"] : [shade(this.pal.leaf[0], 0.45), shade(this.pal.leaf[0], 0.6), shade(this.pal.leaf[1], 0.55)];
+    for (let x = rng.range(40, 200); x < lw; x += rng.range(220, 420)) {
+      if (this.data.biome === "cave") {
+        const L = rng.range(30, 80), w0 = rng.range(8, 16);
+        for (let y = 0; y < L; y++) { const ww = w0 * (1 - y / L); for (let k = -ww; k <= ww; k++) b.px(x + k, y, dark[k < 0 ? 1 : 0]); }
+        continue;
+      }
+      // a leafy bough from the top edge
+      const len = rng.range(60, 130), dip = rng.range(10, 40);
+      for (let i = 0; i < len; i += 2) {
+        const t = i / len, bx = x + i - len / 2, by = dip * Math.sin(t * Math.PI) + 4;
+        b.disc(bx, by, rng.range(5, 11) * (1 - Math.abs(t - 0.5)), (dx, dy) => dark[dy < -0.3 ? 2 : dx < 0 ? 1 : 0]);
+        if (rng.chance(0.3)) for (let k = 0; k < rng.range(4, 14); k++) b.px(bx + Math.sin(k * 0.4) * 1, by + 6 + k, dark[1]);
+      }
+    }
+    // bottom plants (ferns/grass silhouettes)
+    for (let x = rng.range(0, 100); x < lw; x += rng.range(160, 360)) {
+      const n = rng.int(5, 9);
+      for (let k = 0; k < n; k++) {
+        const a = -Math.PI / 2 + rng.range(-1, 1), L = rng.range(20, 46);
+        for (let i = 0; i < L; i++) { const t = i / L; const px = x + Math.cos(a) * i + t * t * 10 * Math.sign(Math.cos(a)), py = lh - 2 + Math.sin(a) * i + t * t * 8; b.px(px, py, dark[0]); b.px(px + 1, py, dark[0]); if (i % 3 === 0) b.px(px + 2, py + 1, dark[1]); }
+      }
+    }
+    this.front = { f, canvas: b.toCanvas(), w: lw, h: lh };
+  }
+  makeRays() {
+    this.rays = [];
+    if (this.data.interior || this.data.biome === "cave") return;
+    const rng = new Rng(this.data.w * 5 + 1);
+    for (let x = rng.range(20, 120); x < this.Wpx; x += rng.range(70, 190)) this.rays.push({ x, w: rng.range(10, 34), ph: rng.range(0, 6), k: rng.range(0.5, 1) });
+  }
+
+  // ---------------------------------------------------------------- drawing
+  drawSky(ctx, env, cam) {
+    const [top, mid, hor] = env.sky;
+    // stepped bands with dither between them (no smooth vector gradient)
+    const steps = 18;
+    for (let i = 0; i < steps; i++) {
+      const t = i / (steps - 1), c = t < 0.6 ? mix(top, mid, t / 0.6) : mix(mid, hor, (t - 0.6) / 0.4);
+      ctx.fillStyle = css(c);
+      ctx.fillRect(0, Math.floor((i * H) / steps), W, Math.ceil(H / steps) + 1);
+    }
+    // stars
+    if (env.stars > 0) {
+      for (let i = 0; i < 90; i++) {
+        const x = (rand(i, 1) * W * 1.3 - cam.x * 0.01) % W, y = rand(i, 2) * H * 0.6;
+        const tw = 0.5 + 0.5 * Math.sin(env.t * (1 + rand(i, 3) * 3) + i);
+        ctx.fillStyle = cssA(hex(rand(i, 5) > 0.8 ? "#ffe8c8" : "#dfe8ff"), env.stars * tw * (0.4 + rand(i, 4) * 0.6));
+        ctx.fillRect(Math.floor((x + W) % W), Math.floor(y), 1, 1);
+        if (rand(i, 6) > 0.93) { ctx.fillRect(Math.floor((x + W) % W) - 1, Math.floor(y), 3, 1); ctx.fillRect(Math.floor((x + W) % W), Math.floor(y) - 1, 1, 3); }
+      }
+    }
+    // sun / moon
+    const ang = ((env.hour - 6) / 12) * Math.PI;
+    if (env.hour > 5 && env.hour < 19.5) {
+      const sx = W * 0.5 - Math.cos(ang) * W * 0.42, sy = H * 0.72 - Math.sin(ang) * H * 0.6;
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.35 * (1 - env.cloud * 0.8);
+      ctx.drawImage(lightSprite(30, mix("#fff0c0", "#ff9a5a", 1 - Math.sin(ang)), 6), sx - 31, sy - 31); ctx.restore();
+      ctx.fillStyle = css(mix("#fffbe8", "#ffc080", 1 - Math.sin(ang)));
+      ctx.beginPath(); ctx.arc(Math.round(sx), Math.round(sy), 5, 0, 7); ctx.fill();
+    } else {
+      const h2 = env.hour < 6 ? env.hour + 24 : env.hour, a2 = ((h2 - 19) / 11) * Math.PI;
+      const mx = W * 0.5 - Math.cos(a2) * W * 0.4, my = H * 0.7 - Math.sin(a2) * H * 0.55;
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.4; ctx.drawImage(lightSprite(20, "#3a4a7a", 5), mx - 21, my - 21); ctx.restore();
+      ctx.fillStyle = "#e8ecf4"; ctx.beginPath(); ctx.arc(Math.round(mx), Math.round(my), 4, 0, 7); ctx.fill();
+      ctx.fillStyle = "#c4cad8"; ctx.fillRect(Math.round(mx) - 1, Math.round(my) - 1, 2, 1); ctx.fillRect(Math.round(mx) + 1, Math.round(my) + 1, 1, 1);
+    }
+    // clouds
+    const cov = env.cloud;
+    for (let i = 0; i < 9; i++) {
+      const c = this.clouds[i % this.clouds.length];
+      if (!c || rand(i, 11) > 0.35 + cov * 0.65) continue;
+      const span = W + 300, x = ((rand(i, 7) * span + env.t * (3 + rand(i, 8) * 4) - cam.x * 0.03) % span + span) % span - 150;
+      const y = 10 + rand(i, 9) * 70 - cam.y * 0.02;
+      ctx.globalAlpha = 0.5 + cov * 0.4;
+      ctx.drawImage(c, Math.round(x), Math.round(y));
+    }
+    ctx.globalAlpha = 1;
+  }
+  drawBackdrop(ctx, cam, env) {
+    for (const L of this.backdrop) {
+      const x = Math.round(cam.x * L.f), y = Math.round(cam.y * L.f);
+      ctx.drawImage(L.canvas, -x, -y);
+      // fog band after each layer, thicker in the morning and in fog
+      const fogA = env.fog * (L.f < 0.5 ? 0.35 : 0.22) + (this.data.biome === "cave" ? 0.08 : 0.06);
+      if (fogA > 0.01) {
+        ctx.fillStyle = cssA(hex(env.fogColor), fogA);
+        const gy = Math.round(L.h - H * 0.25 - y - 40);
+        ctx.fillRect(0, gy, W, H - gy);
+        ctx.fillStyle = cssA(hex(env.fogColor), fogA * 0.5);
+        ctx.fillRect(0, gy - 20, W, 20);
+      }
+    }
+  }
+  chunkRange(cam) { return [Math.max(0, Math.floor(cam.x / CHUNK)), Math.min(this.terrain.chunks.length - 1, Math.floor((cam.x + W) / CHUNK))]; }
+  drawWorldBack(ctx, cam) {
+    const [a, b] = this.chunkRange(cam);
+    for (let i = a; i <= b; i++) { const ch = this.terrain.chunks[i]; if (ch.bg) ctx.drawImage(ch.bg, ch.x - cam.x, -cam.y); }
+    for (let i = a; i <= b; i++) ctx.drawImage(this.backChunks[i], i * CHUNK - cam.x, -cam.y);
+  }
+  drawRays(ctx, cam, env) {
+    if (!this.rays.length || env.sun < 0.05) return;
+    const k0 = env.sun * (1 - env.cloud * 0.8) * (this.data.biome === "village" ? 0.6 : 1);
+    if (k0 < 0.03) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const slant = clamp((env.hour - 12) / 7, -1, 1) * 0.6 + 0.25;
+    const col = env.rayColor;
+    for (const r of this.rays) {
+      const sx = r.x - cam.x * 0.92;
+      if (sx < -200 || sx > W + 200) continue;
+      const a = k0 * r.k * (0.05 + 0.035 * Math.sin(env.t * 0.35 + r.ph) + 0.02 * Math.sin(env.t * 1.3 + r.ph * 2));
+      if (a <= 0.005) continue;
+      const len = H + 60;
+      for (let s = 0; s < 3; s++) {
+        const w = r.w * (1 - s * 0.3);
+        ctx.fillStyle = cssA(hex(col), a * (0.5 + s * 0.35));
+        ctx.beginPath();
+        ctx.moveTo(sx - w / 2, -10); ctx.lineTo(sx + w / 2, -10);
+        ctx.lineTo(sx + w / 2 + len * slant + w * 0.8, len); ctx.lineTo(sx - w / 2 + len * slant - w * 0.2, len);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  drawTerrain(ctx, cam) {
+    const [a, b] = this.chunkRange(cam);
+    for (let i = a; i <= b; i++) { const ch = this.terrain.chunks[i]; ctx.drawImage(ch.canvas, ch.x - cam.x, -cam.y); }
+    for (let i = a; i <= b; i++) ctx.drawImage(this.midChunks[i], i * CHUNK - cam.x, -cam.y);
+  }
+  /** dappled sun on surfaces under the rays */
+  drawDapples(ctx, cam, env) {
+    if (!this.rays.length || env.sun < 0.2) return;
+    const k = env.sun * (1 - env.cloud) * 0.5;
+    if (k < 0.05) return;
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (const r of this.rays) {
+      for (let i = 0; i < 7; i++) {
+        const x = r.x + (i - 3) * 9 + Math.sin(env.t * 0.6 + i + r.ph) * 3 + 60;
+        const tx = Math.floor(x / TILE);
+        let y = null;
+        for (let ty = 0; ty < this.map.h; ty++) { const t = this.map.get(tx, ty); if (t === T.SOLID || (t >= 2 && t <= 7)) { y = this.surfaceY(x, ty); break; } }
+        if (y === null) continue;
+        const a = k * (0.5 + 0.5 * Math.sin(env.t * 0.9 + i * 1.7 + r.ph));
+        ctx.fillStyle = cssA(hex(env.rayColor), a * 0.35);
+        const w = 3 + (i % 3) * 2;
+        ctx.fillRect(Math.round(x - cam.x - w / 2), Math.round(y - cam.y), w, 1);
+        ctx.fillRect(Math.round(x - cam.x - w / 2 + 1), Math.round(y - cam.y + 1), w - 2, 1);
+      }
+    }
+    ctx.restore();
+  }
+  drawAnimated(ctx, cam, env, game) {
+    const t = env.t;
+    for (const p of this.anim) {
+      if (p.x - cam.x < -200 || p.x - cam.x > W + 200) continue;
+      if (p.kind === "vine") {
+        for (let y = 0; y < p.len; y++) {
+          const sway = Math.round(Math.sin(t * 1.2 + y * 0.08) * (y / p.len) * 1.5);
+          ctx.fillStyle = y % 5 === 0 ? css(hex(this.pal.leaf[4])) : css(hex(this.pal.leaf[2]));
+          ctx.fillRect(p.x - cam.x + sway, p.y + y - cam.y, 1, 1);
+          if (y % 4 === 0) ctx.fillRect(p.x - cam.x + sway + (y % 8 ? 1 : -1), p.y + y - cam.y, 1, 1);
+        }
+      } else if (p.kind === "thorns") {
+        ctx.fillStyle = "#2a1c1e";
+        for (let x = 0; x < p.w; x += 2) { const h = 3 + Math.floor(rand(p.x + x) * 6); ctx.fillRect(p.x + x - cam.x, p.y - h - cam.y, 1, h); if (x % 4 === 0) { ctx.fillStyle = "#4a2a2e"; ctx.fillRect(p.x + x - cam.x - 1, p.y - h + 1 - cam.y, 1, 1); ctx.fillStyle = "#2a1c1e"; } }
+      } else if (p.kind === "memorybridge") {
+        const on = this.map.memoryOn, a = on ? 0.85 : 0.12 + 0.08 * Math.sin(t * 2);
+        for (let x = 0; x < p.w; x += 1) {
+          const shimmer = Math.sin(t * 3 + x * 0.3) > 0.6;
+          ctx.fillStyle = cssA(hex(shimmer ? "#e8fcff" : "#7ad0e8"), a * (x % 6 === 0 ? 0.6 : 1));
+          ctx.fillRect(p.x + x - cam.x, p.y - cam.y, 1, 1);
+          if (on) { ctx.fillStyle = cssA(hex("#4a90b0"), 0.5); ctx.fillRect(p.x + x - cam.x, p.y + 1 - cam.y, 1, 1); }
+        }
+      } else if (p.kind === "waterfall") this.drawFall(ctx, cam, p, t);
+      else if (p.kind === "glowcrystal") {
+        const g = 0.6 + 0.4 * Math.sin(t * 1.5 + p.x);
+        ctx.fillStyle = "#3a72aa"; ctx.fillRect(p.x - cam.x - 2, p.y - cam.y - 7, 3, 7); ctx.fillStyle = "#9ad8f4"; ctx.fillRect(p.x - cam.x - 1, p.y - cam.y - 9, 2, 6); ctx.fillStyle = cssA(hex("#e8fcff"), g); ctx.fillRect(p.x - cam.x - 1, p.y - cam.y - 8, 1, 2);
+        ctx.fillStyle = "#2a4a7a"; ctx.fillRect(p.x - cam.x + 1, p.y - cam.y - 5, 3, 5); ctx.fillStyle = "#5aa4d8"; ctx.fillRect(p.x - cam.x + 2, p.y - cam.y - 6, 1, 4);
+      }
+    }
+  }
+  drawFall(ctx, cam, p, t) {
+    // a waterfall: flow lanes falling at different speeds, a lip at the top, churning foam at the bottom
+    const x0 = Math.round(p.x - cam.x), y0 = Math.round(p.y - cam.y), w = p.w, h = p.h;
+    for (let x = 0; x < w; x++) {
+      const lane = rand(p.x + x, 2), speed = 90 + lane * 70;
+      for (let y = 0; y < h; y++) {
+        const v = (y - t * speed + lane * 400) % 22;
+        const streak = (v + 22) % 22 < 6 + lane * 6;
+        let c = x === 0 || x === w - 1 ? "#1e5a74" : streak ? (lane > 0.7 ? "#e8fcff" : "#7cc0c8") : lane > 0.5 ? "#4a98aa" : "#2a7690";
+        if (y < 3) c = y === 0 ? "#c4ecec" : "#7cc0c8";
+        ctx.fillStyle = c; ctx.fillRect(x0 + x, y0 + y, 1, 1);
+      }
+    }
+    // foam
+    for (let i = 0; i < w + 10; i++) {
+      const x = x0 - 5 + i, ph = Math.sin(t * 9 + i * 1.7) + Math.sin(t * 5.3 + i * 0.6);
+      const hh = 2 + Math.max(0, Math.round(ph * 1.5));
+      ctx.fillStyle = ph > 0.5 ? "#ffffff" : "#c4ecec";
+      ctx.fillRect(x, y0 + h - hh, 1, hh);
+    }
+  }
+  drawWater(ctx, cam, env) {
+    for (const wb of this.data.waterBodies) {
+      const x0 = Math.round(wb.x0 - cam.x), x1 = Math.round(wb.x1 - cam.x), y0 = Math.round(wb.y0 - cam.y), y1 = Math.round(wb.y1 - cam.y);
+      if (x1 < 0 || x0 > W) continue;
+      const deep = env.water;
+      // translucent body, darker with depth, with banded steps
+      for (let y = y0 + 1; y < y1; y++) {
+        const d = (y - y0) / Math.max(1, y1 - y0);
+        ctx.fillStyle = cssA(hex(mix(deep[3], deep[0], d)), 0.55 + d * 0.3);
+        ctx.fillRect(x0, y, x1 - x0, 1);
+      }
+      // underwater light shafts / caustics
+      ctx.fillStyle = cssA(hex(deep[5]), 0.12 * env.sun);
+      for (let x = x0; x < x1; x += 1) if (Math.sin(x * 0.4 + env.t * 1.5) + Math.sin(x * 0.17 - env.t) > 1.3) ctx.fillRect(x, y0 + 2 + ((x * 7) % Math.max(1, y1 - y0 - 3)), 1, 1);
+      // surface: ripples, sun glints, flow direction for streams
+      const flow = wb.kind === "stream" ? 1 : 0;
+      for (let x = x0; x < x1; x++) {
+        const wx = x + cam.x, r = Math.sin(wx * 0.35 - env.t * (2 + flow * 3)) + Math.sin(wx * 0.11 + env.t * 1.1);
+        ctx.fillStyle = r > 1.2 ? css(hex(deep[6])) : css(hex(deep[4]));
+        ctx.fillRect(x, y0 + (r > 1.6 ? -1 : 0), 1, 1);
+        if (env.sun > 0.3 && r > 1.75 && rand(Math.floor(wx), Math.floor(env.t * 4)) > 0.7) { ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y0 + 1, 1, 1); }
+      }
+      // rain rings
+      if (env.rain > 0) for (let i = 0; i < (x1 - x0) * 0.02 * env.rain; i++) {
+        const rx = x0 + Math.floor(rand(i, Math.floor(env.t * 3)) * (x1 - x0)), ph = (env.t * 3) % 1;
+        ctx.fillStyle = cssA(hex("#c4ecec"), 1 - ph); ctx.fillRect(rx - Math.floor(ph * 3), y0, 1 + Math.floor(ph * 6), 1);
+      }
+    }
+  }
+  drawTufts(ctx, cam, env, actors) {
+    if (!this.tufts.length) return;
+    const t = env.t, wind = env.wind;
+    for (const g of this.tufts) {
+      const sx = g.x - cam.x;
+      if (sx < -10 || sx > W + 10) continue;
+      let f = 1 + Math.round(Math.sin(t * (1.2 + wind) + g.x * 0.05 + g.ph) * Math.min(1, 0.4 + wind));
+      // bend away from anyone walking through
+      for (const a of actors) if (Math.abs(a.x - g.x) < 6 && Math.abs(a.y - g.y) < 6) f = a.x < g.x ? 2 : 0;
+      const s = this.tuftSprites[g.s];
+      ctx.drawImage(s.frames[clamp(f, 0, 2)], Math.round(sx - s.ax), Math.round(g.y - cam.y - s.ay));
+    }
+  }
+  drawFront(ctx, cam, player) {
+    if (!this.front) return;
+    const f = this.front, x = Math.round(cam.x * f.f), y = Math.round(cam.y * f.f);
+    // fade where the player is behind it
+    const px = player.x - cam.x, py = player.y - cam.y;
+    ctx.save();
+    ctx.drawImage(f.canvas, -x, -y);
+    ctx.restore();
+    this.frontCover = { px, py };
+  }
+  /** secret passages: opaque until the player is inside, then they fade to show the way */
+  drawSecrets(ctx, cam, player, dt) {
+    for (const s of this.terrain.secrets) {
+      const inside = player.x > s.x0 - 6 && player.x < s.x1 + 6 && player.y > s.y0 && player.y - 20 < s.y1;
+      s.a = clamp((s.a ?? 1) + (inside ? -dt * 3 : dt * 2), 0.25, 1);
+      if (inside && !s.found) { s.found = true; s.onFind && s.onFind(); }
+      ctx.globalAlpha = s.a;
+      ctx.drawImage(s.canvas, s.x0 - cam.x, s.y0 - cam.y);
+      ctx.globalAlpha = 1;
+    }
+  }
+}

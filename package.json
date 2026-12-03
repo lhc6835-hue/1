@@ -1,1 +1,9 @@
-{"type":"module","private":true,"name":"scrap-spy"}
+{
+  "type": "module",
+  "private": true,
+  "name": "elendir",
+  "scripts": {
+    "serve": "python3 -m http.server 8765",
+    "bundle": "node tools/bundle.mjs"
+  }
+}
