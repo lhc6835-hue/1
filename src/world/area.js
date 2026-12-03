@@ -10,6 +10,7 @@ import { growTree, growGiant, growBush, growFern, growRock, growLog, growStump, 
 import { building, smallProp } from "../art/props.js";
 import { growTree2, growBough } from "../art/trees.js";
 import { buildSunlight, Motes } from "./sunlight.js";
+import { Ambient } from "./ambient.js";
 import { T } from "./tiles.js";
 import { M } from "./builder.js";
 
@@ -33,7 +34,7 @@ export class Area {
     this.makeFront();
     this.makeRays();
     this.sun = null;
-    if (!data.interior && data.biome !== "cave") { const t1 = performance.now(); this.sun = buildSunlight(this); this.motes = new Motes(this.sun); this.sunTime = performance.now() - t1; }
+    if (!data.interior && data.biome !== "cave") { const t1 = performance.now(); this.sun = buildSunlight(this); this.motes = new Motes(this.sun); this.ambient = new Ambient(this); this.sunTime = performance.now() - t1; }
     this.buildTime = performance.now() - t0;
   }
 
@@ -93,11 +94,39 @@ export class Area {
       const x = tx * TILE, y = ty * TILE, c = Math.floor(x / CHUNK), b = mid[c], lx = x - c * CHUNK;
       const branch = this.map.mat(tx, ty) === M.SOIL;
       for (let i = 0; i < TILE; i++) {
-        if (branch) { b.px(lx + i, y, this.pal.moss[3]); b.px(lx + i, y + 1, this.pal.bark[3]); b.px(lx + i, y + 2, this.pal.bark[2]); b.px(lx + i, y + 3, this.pal.bark[1]); continue; }
+        if (branch) continue; // drawn below as whole boughs
         const seam = (x + i) % 6 === 0;
         b.px(lx + i, y, seam ? "#3a2618" : "#9a7450"); b.px(lx + i, y + 1, seam ? "#2a1a10" : "#6e4e34"); b.px(lx + i, y + 2, "#3a2618");
       }
       if (!inBridge && !branch && this.map.get(tx - 1, ty) !== T.PLATFORM) { b.vline(lx + 1, y + 3, y + 7, "#3a2618"); }
+    }
+    // branch walks: each run of branch tiles becomes one bough — thick where it leaves the trunk, tapering to the
+    // tip, flat on top (that is where you stand), rounded and shaded underneath, mossy, with leaves at the end
+    const P = this.pal, put = (x, y, c) => { const ci = Math.floor(x / CHUNK); if (ci >= 0 && ci < nC) mid[ci].px(x - ci * CHUNK, y, c); };
+    for (let ty = 0; ty < this.map.h; ty++) for (let tx = 0; tx < this.map.w; tx++) {
+      const isB = (x) => this.map.get(x, ty) === T.PLATFORM && this.map.mat(x, ty) === M.SOIL;
+      if (!isB(tx) || isB(tx - 1)) continue;
+      let tx1 = tx; while (isB(tx1 + 1)) tx1++;
+      const x0 = tx * TILE, x1 = (tx1 + 1) * TILE, y = ty * TILE, L = x1 - x0;
+      const near = this.trees.reduce((a, t) => (Math.abs(t.x - (x0 + x1) / 2) < Math.abs(a - (x0 + x1) / 2) ? t.x : a), 1e9);
+      const fromLeft = Math.abs(near - x0) < Math.abs(near - x1);
+      for (let x = x0 - 2; x < x1 + 2; x++) {
+        const u = clamp(fromLeft ? (x - x0) / L : (x1 - x) / L), th = Math.round(3 + 5 * (1 - u) ** 1.4 + noise1(x * 0.2, 5) * 1.2);
+        for (let k = 0; k < th; k++) {
+          const v = k / th, ridge = noise2(x * 0.08, k * 0.9, 7) > 0.62;
+          let c = v < 0.2 ? P.bark[4] : v < 0.55 ? P.bark[ridge ? 2 : 3] : v < 0.85 ? P.bark[ridge ? 1 : 2] : P.bark[1];
+          if (k === 0 && noise1(x * 0.3, 9) > 0.35) c = P.moss[noise1(x * 0.7, 3) > 0.6 ? 4 : 3];
+          put(x, y + k, c);
+        }
+        // moss hanging off the underside here and there
+        if (noise1(x * 0.4, 11) > 0.72) { const hl = 1 + Math.round(noise1(x, 12) * 4); for (let k = 0; k < hl; k++) put(x, y + th + k, P.moss[k === hl - 1 ? 2 : 1]); }
+      }
+      // leaves at the tip: drooping strokes in the canopy greens
+      const tipX = fromLeft ? x1 : x0, rng = new Rng(x0 + ty);
+      for (let j = 0; j < 26; j++) {
+        const lx = tipX + rng.range(-12, 12) * (fromLeft ? 1 : 1), ly = y + rng.range(-6, 4), dl = rng.int(2, 5);
+        for (let i = 0; i < dl; i++) put(Math.round(lx + (fromLeft ? i * 0.4 : -i * 0.4)), Math.round(ly + i * 0.8), P.leaf[i === 0 ? 4 : rng.chance(0.4) ? 2 : 3]);
+      }
     }
     for (const br of d.bridges) if (br.style === "rope") {
       // sagging rope rails
@@ -188,23 +217,22 @@ export class Area {
       this.front = { f, canvas: b.toCanvas(), w: lw, h: lh };
       return;
     }
-    // framing trunks: dark, out-of-focus columns that slide past faster than the world, far apart
-    const FG = ["#050909", "#0a1311", "#121f1a", "#1d3027"];
-    for (let x = rng.range(300, 520); x < lw; x += rng.range(560, 900)) {
-      const w = rng.range(16, 30), lean = rng.range(-0.05, 0.05);
+    // framing trunks: rare, leaning, tapering silhouettes with bark ridges and a cool rim where the sky catches
+    // the edge — they read as trees right in front of the camera, not as bars across the view
+    const FG = ["#050909", "#0a1311", "#121f1a", "#1d3027", "#2c4040"];
+    for (let x = rng.range(700, 1000); x < lw; x += rng.range(1100, 1700)) {
+      const w0 = rng.range(12, 20), lean = rng.range(0.08, 0.2) * (rng.chance(0.5) ? 1 : -1), ph = rng.range(0, 9);
       for (let y = 0; y < lh; y++) {
-        const cx = x + lean * y + Math.sin(y * 0.02 + x) * 2;
+        const w = w0 * (0.8 + 0.25 * (y / lh)) + Math.sin(y * 0.07 + ph) * 0.8, cx = x + lean * (y - lh) + Math.sin(y * 0.025 + ph) * 3;
         for (let k = -w / 2; k <= w / 2; k++) {
-          const u = k / (w / 2), groove = noise2((cx + k) * 0.5, y * 0.05, 3) > 0.62;
-          b.px(cx + k, y, FG[u < -0.75 ? 3 : u < -0.4 ? 2 : groove ? 0 : 1]);
+          const u = k / (w / 2), ridge = noise2((k + ph) * 0.7, y * 0.04, 3);
+          b.px(cx + k, y, FG[u < -0.86 ? 4 : u < -0.6 ? 3 : u < -0.2 ? (ridge > 0.6 ? 1 : 2) : ridge > 0.55 ? 0 : 1]);
         }
       }
-      // a few stubs and a hanging leaf spray catch some light on their upper edges
-      for (let i = 0; i < 2; i++) {
-        const sy = rng.range(20, 120), dir = rng.chance(0.5) ? 1 : -1, L = rng.range(12, 30);
-        for (let t = 0; t < L; t++) for (let q = -1; q <= 1; q++) b.px(x + dir * (w / 2 + t), sy + t * 0.35 + q, FG[q < 0 ? 2 : 1]);
-        for (let j = 0; j < 40; j++) { const lx = x + dir * (w / 2 + L) + rng.range(-8, 8), ly = sy + L * 0.35 + rng.range(-2, 12); b.px(lx, ly, FG[rng.chance(0.3) ? 3 : 2]); b.px(lx, ly + 1, FG[1]); }
-      }
+      // one broken branch stub with a few drooping leaf strokes catching the rim light
+      const sy = rng.range(30, 90), dir = lean > 0 ? -1 : 1, L = rng.range(14, 26), cx0 = x + lean * (sy - lh);
+      for (let t = 0; t < L; t++) for (let q = -1; q <= 0; q++) b.px(cx0 + dir * (w0 / 2 + t), sy + t * 0.4 + q, FG[q < 0 ? 3 : 1]);
+      for (let j = 0; j < 9; j++) { const lx = cx0 + dir * (w0 / 2 + L - rng.range(0, 10)), ly = sy + L * 0.4; const dl = rng.range(3, 8); for (let i = 0; i < dl; i++) b.px(lx + Math.sin(i * 0.5) * 1.2 + rng.range(-3, 3) * 0, ly + i, FG[i < 2 ? 3 : 2]); }
     }
     // a thin curtain of vines from the top edge here and there
     for (let x = rng.range(60, 200); x < lw; x += rng.range(240, 480)) {
@@ -428,16 +456,25 @@ export class Area {
       for (let y = 0; y < h; y++) {
         const v = (y - t * speed + lane * 400) % 22;
         const streak = (v + 22) % 22 < 6 + lane * 6;
-        let c = x === 0 || x === w - 1 ? "#1e5a74" : streak ? (lane > 0.7 ? "#e8fcff" : "#7cc0c8") : lane > 0.5 ? "#4a98aa" : "#2a7690";
-        if (y < 3) c = y === 0 ? "#c4ecec" : "#7cc0c8";
+        let c = x === 0 || x === w - 1 ? "#1c3e48" : streak ? (lane > 0.7 ? "#dcece6" : "#8ab8b2") : lane > 0.5 ? "#4e8a8a" : "#2e5e66";
+        if (y < 3) c = y === 0 ? "#c8e0d8" : "#8ab8b2";
         ctx.fillStyle = c; ctx.fillRect(x0 + x, y0 + y, 1, 1);
       }
     }
+    // spray: a soft cloud of droplets rising off the plunge and drifting out, each on its own loop
+    for (let i = 0; i < 46; i++) {
+      const life = ((t * (0.35 + rand(i, 3) * 0.3) + rand(i, 4)) % 1), dir = rand(i, 5) < 0.5 ? -1 : 1;
+      const sx = x0 + w / 2 + dir * (w * 0.3 + life * (10 + rand(i, 6) * 22)), sy = y0 + h - 2 - life * (8 + rand(i, 7) * 18) + life * life * 6;
+      ctx.fillStyle = `rgba(220,236,232,${(1 - life) * 0.55})`;
+      ctx.fillRect(Math.round(sx), Math.round(sy), rand(i, 8) > 0.7 ? 2 : 1, 1);
+    }
+    ctx.fillStyle = "rgba(210,228,224,0.10)"; ctx.fillRect(x0 - 10, y0 + h - 14, w + 20, 12);
+    ctx.fillStyle = "rgba(210,228,224,0.08)"; ctx.fillRect(x0 - 16, y0 + h - 22, w + 32, 8);
     // foam
     for (let i = 0; i < w + 10; i++) {
       const x = x0 - 5 + i, ph = Math.sin(t * 9 + i * 1.7) + Math.sin(t * 5.3 + i * 0.6);
       const hh = 2 + Math.max(0, Math.round(ph * 1.5));
-      ctx.fillStyle = ph > 0.5 ? "#ffffff" : "#c4ecec";
+      ctx.fillStyle = ph > 0.5 ? "#eef6f2" : "#b8d4ce";
       ctx.fillRect(x, y0 + h - hh, 1, hh);
     }
   }
@@ -446,10 +483,20 @@ export class Area {
       const x0 = Math.round(wb.x0 - cam.x), x1 = Math.round(wb.x1 - cam.x), y0 = Math.round(wb.y0 - cam.y), y1 = Math.round(wb.y1 - cam.y);
       if (x1 < 0 || x0 > W) continue;
       const deep = env.water;
-      // translucent body, darker with depth, with banded steps
+      // reflection: the bank, trees and sky above, mirrored row by row and broken up by the ripples
+      const cx0 = Math.max(0, x0), cw = Math.min(W, x1) - cx0;
+      if (cw > 0) for (let r = 0; r < y1 - y0 - 1; r++) {
+        const sy = y0 - 1 - Math.round(r * 1.6), dy = y0 + 1 + r;
+        if (sy < 0 || dy >= H) continue;
+        const wob = Math.round(Math.sin(r * 0.9 + env.t * 2.4) * (0.6 + r * 0.12));
+        ctx.globalAlpha = 0.5 * (1 - r / (y1 - y0));
+        ctx.drawImage(ctx.canvas, cx0, sy, cw, 1, cx0 + wob, dy, cw, 1);
+      }
+      ctx.globalAlpha = 1;
+      // translucent body tinted by the forest it runs through, darker with depth
       for (let y = y0 + 1; y < y1; y++) {
         const d = (y - y0) / Math.max(1, y1 - y0);
-        ctx.fillStyle = cssA(hex(mix(deep[3], deep[0], d)), 0.55 + d * 0.3);
+        ctx.fillStyle = cssA(hex(mix(mix(deep[3], "#2c4a3c", 0.45), mix(deep[0], "#0e1a18", 0.4), d)), 0.42 + d * 0.4);
         ctx.fillRect(x0, y, x1 - x0, 1);
       }
       // underwater light shafts / caustics

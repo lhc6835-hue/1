@@ -61,7 +61,6 @@ export function buildSunlight(area) {
     }
   }
   let leaves = 0, lit = 0; for (let i = 0; i < N; i++) { if (occ[i] === 1) leaves++; if (!occ[i] && T[i] * via[i] > 0.5) lit++; }
-  console.log("sun: leaves", leaves, "beam px", lit, "trees", area.trees.length);
   return { T, via, occ, Wm, Hm, shaft: bakeShafts(area, T, via, occ, Wm, Hm), ground: bakeGround(area, T, occ, Wm, Hm) };
 }
 
@@ -87,11 +86,11 @@ function bakeShafts(area, T, via, occ, Wm, Hm) {
     if (!(had[x] && Tu[x] > 0.3)) { x++; continue; }
     let x1 = x; while (x1 + 1 < Wm && had[x1 + 1] && Tu[x1 + 1] > 0.3) x1++;
     const w = x1 - x + 1;
-    if (w >= 2 && w <= 34) {
+    if (w >= 2 && w <= 44) {
       let m = 0, yTop = 1e9; for (let i = x; i <= x1; i++) { m += Tu[i]; yTop = Math.min(yTop, ys[i]); }
       const side = ((x > 3 ? Tu[x - 3] : 0) + (x1 + 3 < Wm ? Tu[x1 + 3] : 0)) / 2;
       const contrast = m / w - side;
-      if (contrast > 0.12) beams.push({ x0: x, x1, y: yTop, k: Math.min(1, (m / w) * (0.5 + contrast)) });
+      if (contrast > 0.08) beams.push({ x0: x, x1, y: yTop, k: Math.min(1, (m / w) * (0.5 + contrast)) });
     }
     x = x1 + 1;
   }
@@ -99,13 +98,17 @@ function bakeShafts(area, T, via, occ, Wm, Hm) {
   const img = ctx.createImageData(Wm, Hm), d = new Uint32Array(img.data.buffer);
   const col = hex("#ffe0a0");
   const acc = new Float32Array(Wm * Hm);
+  // ground line per column, so a beam softens as it nears the ground instead of ending in a hard cut
+  const gY = new Int32Array(Wm).fill(Hm);
+  for (let x = 0; x < Wm; x++) for (let y = 0; y < Hm; y++) if (occ[y * Wm + x] === 2) { gY[x] = y; break; }
   for (const b of beams) {
     const cx0 = (b.x0 + b.x1) / 2, w0 = (b.x1 - b.x0 + 1) / 2;
     for (let y = b.y; y < Hm; y++) {
       const dy = y - b.y;
       const xc = cx0 - SX * dy;                          // follows the slant (down and to the right)
       const ww = w0 + dy * 0.06;                         // spreads as it falls
-      const fadeTop = Math.min(1, dy / 10), fadeLen = Math.max(0, 1 - dy / 320);
+      const gx = Math.max(0, Math.min(Wm - 1, Math.round(xc)));
+      const fadeTop = Math.min(1, dy / 10), fadeLen = Math.max(0, 1 - dy / 320) * Math.min(1, Math.max(0.2, (gY[gx] - y) / 40));
       let hitGround = false;
       for (let xx = Math.floor(xc - ww - 2); xx <= Math.ceil(xc + ww + 2); xx++) {
         if (xx < 0 || xx >= Wm) continue;
@@ -123,11 +126,10 @@ function bakeShafts(area, T, via, occ, Wm, Hm) {
     if (k < 0.04) continue;
     const x = i % Wm, y = (i / Wm) | 0;
     const q = Math.floor(k * 5) / 5 + (BAY[((y & 3) << 2) | (x & 3)] < (k * 5) % 1 ? 0.2 : 0);
-    const a = q * 0.5;
+    const a = q * 0.7;
     d[i] = rgba(R(col) * a, G(col) * a, B(col) * a, 255);
   }
   ctx.putImageData(img, 0, 0);
-  console.log("sun: beams", beams.length);
   return cv;
 }
 

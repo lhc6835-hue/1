@@ -34,6 +34,15 @@ export function renderTerrain(data, pal) {
     let u = 0;
     for (let y = H - 1; y >= 0; y--) { const i = y * W + x; u = s[i] ? Math.min(255, u + 1) : 0; above[i] = u; }
   }
+  // band depth: the depth used for soil layers, relaxed sideways through solid ground so the layers under a step
+  // in the surface bend diagonally instead of breaking along a vertical seam
+  BAND = new Float32Array(W * H); BW = W;
+  for (let y = 0; y < H; y++) {
+    let r = 1e9;
+    for (let x = 0; x < W; x++) { const i = y * W + x; r = s[i] ? Math.min(depth[i], r + 1.1) : 1e9; BAND[i] = r; }
+    r = 1e9;
+    for (let x = W - 1; x >= 0; x--) { const i = y * W + x; r = s[i] ? Math.min(BAND[i], r + 1.1) : 1e9; BAND[i] = r; }
+  }
   const chunks = [];
   for (let cx = 0; cx < W; cx += CHUNK) {
     const cw = Math.min(CHUNK, W - cx);
@@ -79,7 +88,7 @@ export function renderTerrain(data, pal) {
     const w = sc.x1 - sc.x0, h = sc.y1 - sc.y0, b = new ArtBuffer(w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const wx = sc.x0 + x, wy = sc.y0 + y, m = map.mat(Math.floor(wx / TILE), Math.floor(wy / TILE)) || M.SOIL;
-      b.d[y * w + x] = hex(solidPixel(m, wx, wy, 30, 30, s, W, H, pal, data));
+      b.d[y * w + x] = hex(solidPixel(m, wx, wy, Math.max(6, wy - sc.y0 + 24), 30, s, W, H, pal, data));
     }
     return { ...sc, canvas: b.toCanvas() };
   });
@@ -100,6 +109,16 @@ function solidPixel(m, x, y, d, up, s, W, H, pal, data) {
         const k = clamp(4 - d + (n2 > 0.6 ? 1 : 0) - (airR ? 1 : 0), 0, 4);
         return pal.grass[k];
       }
+      if ((m === M.CLIFF || m === M.MOSSSTONE) && !pal.snow) {
+        // cliff bodies are bedrock all the way through: the same uneven beds as an exposed cut, the face edge lit
+        let hl = 0, hr = 0;
+        while (hl < 6 && x - hl - 1 >= 0 && s[y * W + x - hl - 1]) hl++;
+        while (hr < 6 && x + hr + 1 < W && s[y * W + x + hr + 1]) hr++;
+        const c = rockFace(x, y, Math.min(hl, hr, 4), hl <= hr ? -1 : 1, Math.min(d, 60), pal, data, true);
+        if (d <= 2 && m === M.CLIFF) return pal.moss[3 - (d - 1)];
+        if (m === M.MOSSSTONE && noise2(x * 0.2, y * 0.2, 9) > 0.6) return pal.moss[clamp(2 + (noise2(x * 0.5, y * 0.5, 2) > 0.5 ? 1 : 0), 0, 4)];
+        return c;
+      }
       if (m === M.CLIFF || m === M.MOSSSTONE) {
         const strata = Math.floor(y / 6 + noise2(x * 0.05, y * 0.02, 4) * 3);
         let k = 3 - Math.floor(deep * 2) + (strata % 3 === 0 ? -1 : 0) + (airL ? 1 : 0) - (airR ? 1 : 0);
@@ -110,6 +129,17 @@ function solidPixel(m, x, y, d, up, s, W, H, pal, data) {
         if ((m === M.MOSSSTONE || d < 6) && noise2(x * 0.2, y * 0.2, 9) > 0.62) c = pal.moss[clamp(k, 0, 4)];
         if (d <= 2 && m === M.CLIFF) c = pal.moss[3];
         return c;
+      }
+      // a steep cut (deep below the top edge but close to open air at the side) exposes the bedrock under the soil
+      if (d > grassD + 5) {
+        let hl = 0, hr = 0;
+        while (hl < 22 && x - hl - 1 >= 0 && s[y * W + x - hl - 1]) hl++;
+        while (hr < 22 && x + hr + 1 < W && s[y * W + x + hr + 1]) hr++;
+        const hd = Math.min(hl, hr), side = hl <= hr ? -1 : 1;
+        // only cuts that open to the sky (not the walls of an enclosed pocket)
+        const ax = x + side * (hd + 2);
+        let open = true; for (let yy = y - 1; yy > y - 40 && yy >= 0; yy -= 2) if (s[yy * W + ax]) { open = false; break; }
+        if (open && hd < 22 && d > hd * 1.6 + 6) { const r = rockFace(x, y, hd, side, d, pal, data); if (r) return r; }
       }
       return soilPixel(x, y, d, up, airL, airR, pal, data, grassD);
     }
@@ -199,14 +229,46 @@ function stoneAt(x, y) {
   }
   return best;
 }
-function soilPixel(x, y, d, up, airL, airR, pal, data, cap) {
+// exposed bedrock on a cut: stacked sandstone/shale beds of uneven thickness, each one jutting out or eroded back a
+// little, lit on its upper edge and its sun-facing side, split by vertical joints, with moss and drips under the lip
+function rockFace(x, y, hd, side, d, pal, data, always = false) {
+  const bed = y + noise1(x * 0.03, 31) * 9 + noise1(x * 0.11, 30) * 2;      // beds dip, wander and pinch
+  // bed thickness varies: a warped coordinate makes some beds 3px shale, others 9px sandstone
+  const bw = bed / 6 + noise1(bed * 0.05, 32) * 1.6 + noise1(x * 0.02 + bed * 0.01, 29) * 0.6;
+  const bi = Math.floor(bw), bt = bw - bi;
+  const jut = rand(bi, 33) * 7 - 2 + noise1(y * 0.12 + bi, 34) * 2;         // how far this bed reaches toward the air
+  const reach = 6 + jut + noise1(y * 0.05, 35) * 5;                          // depth of the exposed band
+  if (hd > reach && !always) return null;
+  const sun = side < 0 ? 1 : -1;                                             // face open to the left catches the morning sun
+  let k = 2 + (rand(bi, 36) > 0.55 ? 1 : 0);
+  if (bt < 0.18) k += 1;                                                     // upper edge of each bed catches light
+  if (bt > 0.85) k -= 2;                                                     // undercut shadow beneath the next bed
+  if (hd < 2) k += sun;                                                      // the face itself
+  if (hd > reach - 1.5) k -= 1;                                              // where rock meets soil
+  // joints: rare, slanted fractures that cross a bed or two, not a brick pattern
+  const joint = Math.abs(noise2((x + y * 0.35) * 0.05, Math.floor(bi / 2) * 0.9, 37) - 0.5) < 0.018 && rand(Math.floor(bi / 2), 38) > 0.45;
+  if (joint) k -= 2;
+  if (noise2(x * 0.5, y * 0.7, 39) > 0.78) k -= 1;                           // grain
+  k -= Math.floor(clamp((d - 70) / 60) * 2);
+  let c = SOIL.stone[clamp(k, 0, SOIL.stone.length - 1)];
+  // moss and wet streaks run down from the top of the cut and from each ledge
+  if (bt < 0.3 && hd < 3 && noise2(x * 0.3, bi, 40) > 0.55 && d < 60) c = pal.moss[clamp(k, 1, 4)];
+  if (hd < 2 && noise2(x * 0.7, y * 0.04, 41) > 0.72) c = mix(c, "#1c2a28", 0.35);
+  const wet = data.waterBodies && data.waterBodies.some((w) => x > w.x0 - 14 && x < w.x1 + 14 && y > w.y0 - 10);
+  return wet ? mix(c, "#24404a", 0.3) : c;
+}
+let BAND = null, BW = 0;
+function soilPixel(x, y, d0, up, airL, airR, pal, data, cap) {
+  // layers follow the relaxed band depth; the grass lip still uses the true depth
+  const bd = BAND && d0 > cap + 2 ? BAND[y * BW + x] : 1e9;
+  const d = bd < 1e8 ? Math.max(cap + 3, bd) : d0;
   // boundaries wander along x
   const w1 = noise1(x * 0.045, 3) * 5 + noise1(x * 0.2, 4) * 1.5, w2 = noise1(x * 0.02, 5) * 16 + noise1(x * 0.09, 6) * 4;
   const dH = d - w1, dD = d - w2;
   // edge light: faces cut to the left catch the sun, faces to the right sit in shadow
   const edge = (airL ? 1 : 0) - (airR ? 1 : 0) - (up <= 1 ? 1 : 0);
   // a shadow under the grass lip
-  if (d <= cap + 2) return SOIL.humus[d === cap + 1 ? 0 : 1];
+  if (d0 <= cap + 2) return SOIL.humus[d0 === cap + 1 ? 0 : 1];
   if (up <= 1) return SOIL.deep[1];
   const wet = data.waterBodies && data.waterBodies.some((w) => x > w.x0 - 14 && x < w.x1 + 14 && y > w.y0 - 6 && y < w.y1 + 26);
   // stones (not in the humus, thinning out with depth)

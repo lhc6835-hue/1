@@ -8,7 +8,7 @@ export function forestEdge() {
   // the stream in the hollow
   b.water(70, 46, 81, 47, "stream");
   // a pocket behind the cliff face, hidden by a false wall
-  b.carve(97, 43, 106, 45, BG.EARTH).secret(97, 43, 98, 45, "mossgate_hollow");
+  b.carve(97, 43, 106, 45, BG.EARTH).secret(97, 43, 106, 45, "mossgate_hollow");
   b.gather("page1", 104, { y: 46, quest: "chronicle", hidden: true });
   b.prop("mushrooms", 102, { y: 46, variant: "glow", seed: 12 });
   // the old tree on the hill: ladder and branch walk into the canopy
@@ -25,7 +25,7 @@ export function forestEdge() {
   // trees in the playfield background: varied species, sizes and gaps, never on a grid
   // trees in the playfield: each one a different build, never on a grid. The opening frame: an ancient tree owns the
   // left, the path runs through the middle, and to the right the ground falls away so the valley opens up.
-  const trees = [[7, "ancient", 290], [27, "rooted", 150], [34, "conifer", 160], [44, "slender", 150], [49, "vined", 130],
+  const trees = [[7, "ancient", 290], [27, "rooted", 150], [33, "conifer", 160], [62, "slender", 150], [66, "vined", 130],
     [88, "spread", 150], [93, "sunleaf", 120], [108, "conifer", 170], [114, "broken", 110], [160, "spread", 150], [167, "slender", 140],
     [192, "conifer", 160], [200, "vined", 140], [212, "broken", 90], [218, "rooted", 160], [236, "sunleaf", 120], [244, "conifer", 140]];
   for (const [x, type, h] of trees) b.backProp("tree", x, { type, h, seed: x * 31 + 7 });
@@ -53,6 +53,7 @@ export function forestEdge() {
   b.spawn("thornwasp", 215, { y: 30 });
   b.station("fishing", 82, { spot: "stream", water: [70 * 8, 82 * 8] });
   b.spot("start", 6).spot("wake", 6);
+  b.data.opening = [250, 470]; // mid-forest layer x range kept clear so the valley shows on the right of the first view
   b.echo("echo_bench", 150, { text: "echo.forest_bench" });
   b.trigger("prologue_view", 12, 20).trigger("see_village", 236, 244).trigger("see_tree", 118, 124);
   b.landmark("oldtree", 134, "이끼문 고목");

@@ -112,6 +112,8 @@ export function makeBackdrop(data, pal, seed = 7) {
     const types = biome === "village" ? ["spread", "blossom", "slender"] : ["ancient", "spread", "conifer", "vined", "rooted", "slender", "spread", "conifer"];
     for (let x = rng.range(0, 60); x < lw + 60; x += rng.range(biome === "village" ? 110 : 54, biome === "village" ? 200 : 120)) {
       const type = rng.pick(types);
+      // the opening frame of the forest leaves the right side open so the valley can be seen past the path
+      if (data.opening && x > data.opening[0] && x < data.opening[1]) continue;
       const t = growTree2({ type, h: type === "ancient" ? rng.range(220, 280) : rng.range(140, 200), seed: rng.int(1, 1e5), pal });
       const fb = flattenTree(t);
       tintBuf(fb, mix(hz0, "#4a6a6a", 0.35), 0.46, 0.86);
@@ -130,9 +132,13 @@ function range(buf, base, amp, freq, seed, col, lit, sharp, snow) {
     for (let y = Math.max(0, top); y < buf.h; y++) {
       const dy = y - top;
       // sun from the left: slopes rising to the right (slope > 0) face the sun
-      const face = slope > 0.4 ? 1 : slope < -0.4 ? 0 : 0.5;
+      // the facet a pixel belongs to is read from the crest above it, slid along the slope, and fades with depth
+      // so faces read as wedges under the ridge, never as columns down the whole range
+      const sx = x + dy * (noise2(x * 0.02, y * 0.02, seed + 9) - 0.5) * 1.2, sl = hAt(sx + 2) - hAt(sx - 2);
+      const fk = clamp(1 - dy / (18 + noise1(x * 0.05, seed + 3) * 26));
+      const face = 0.5 + (sl > 0.4 ? 0.5 : sl < -0.4 ? -0.5 : 0) * fk;
       const gully = noise2(x * 0.06, y * 0.03, seed + 4) > 0.62 - face * 0.1;
-      let c = face > 0.6 ? mix(col, lit, gully ? 0.35 : 0.75) : face < 0.4 ? mix(col, "#3e5468", gully ? 0.18 : 0.05) : mix(col, lit, 0.3);
+      let c = face > 0.6 ? mix(col, lit, (gully ? 0.35 : 0.75) * (face - 0.5) * 2) : face < 0.4 ? mix(col, "#3e5468", (gully ? 0.18 : 0.05) + (0.5 - face) * 0.1) : mix(col, lit, 0.2 + (gully ? 0.05 : 0));
       if (dy < 1) c = mix(c, lit, 0.5);
       if (snow && dy < 4 + noise1(x * 0.3, seed) * 5 && h > amp * 0.6) c = mix("#eef2f6", c, 0.3);
       // fade the base of the range into haze

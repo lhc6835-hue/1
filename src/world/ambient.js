@@ -11,6 +11,8 @@ export class Ambient {
     this.wisps = Array.from({ length: 7 }, (_, i) => ({ x: rand(i, 1) * W * 2, y: 0.48 + rand(i, 2) * 0.22, w: 80 + rand(i, 3) * 160, sp: 2 + rand(i, 4) * 4, a: 0.05 + rand(i, 5) * 0.06, f: 0.25 + rand(i, 6) * 0.2 }));
     this.nextBird = 4;
   }
+  solid(x, y) { const t = this.area.map.at(x, y); return t >= 1 && t <= 8; }
+  groundAt(x, y0, y1) { for (let y = Math.max(0, y0); y < y1; y += 2) if (this.solid(x, y)) return y; return null; }
   update(dt, cam, env) {
     this.t += dt;
     const area = this.area;
@@ -28,14 +30,14 @@ export class Ambient {
       l.life += dt;
       l.x += (Math.sin(l.life * 2.1 + l.ph) * 9 + env.wind * 14) * dt;
       l.y += l.vy * dt * (0.7 + 0.3 * Math.abs(Math.sin(l.life * 2.1 + l.ph)));
-      if (area.solidAt && area.solidAt(l.x, l.y + 1)) l.landed = 0.001;
+      if (this.solid(l.x, l.y + 1)) l.landed = 0.001;
       if (l.life > 30) l.landed = 99;
     }
     this.leaves = this.leaves.filter((l) => l.landed < 4);
     // gnats: little clouds hovering where the light reaches the ground
     if (this.gnats.length < 3 && area.sun && Math.random() < dt * 0.5) {
-      const x = cam.x + Math.random() * W, gy = area.groundAt ? area.groundAt(x) : null;
-      if (gy !== null && gy !== undefined) {
+      const x = cam.x + Math.random() * W, gy = this.groundAt(x, cam.y, cam.y + H);
+      if (gy !== null && gy > 8) {
         const i = Math.round(gy - 6) * area.sun.Wm + Math.round(x);
         if (area.sun.T[i] > 0.45) this.gnats.push({ x, y: gy - 10 - Math.random() * 8, n: 5 + ((Math.random() * 5) | 0), life: 0, dur: 8 + Math.random() * 8, ph: Math.random() * 9 });
       }
@@ -44,7 +46,7 @@ export class Ambient {
     this.gnats = this.gnats.filter((g) => g.life < g.dur && g.x > cam.x - 40 && g.x < cam.x + W + 40);
     // birds: now and then one crosses the mid forest, flapping in bursts and gliding between
     this.nextBird -= dt;
-    if (this.nextBird <= 0 && env.night === false || (this.nextBird <= 0 && !env.night)) {
+    if (this.nextBird <= 0 && !env.night) {
       this.nextBird = 6 + Math.random() * 12;
       const dir = Math.random() < 0.5 ? 1 : -1;
       this.birds.push({ x: dir > 0 ? -10 : W + 10, y: 30 + Math.random() * 70, dir, sp: 40 + Math.random() * 30, ph: Math.random() * 6, dip: Math.random() * 6 });
