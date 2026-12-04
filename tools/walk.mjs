@@ -16,7 +16,7 @@ const errs = [];
 p.on("pageerror", (e) => errs.push(e.message));
 p.on("console", (m) => (m.type() === "error" || process.env.LOG) && errs.push(m.text()));
 await p.goto(`${ORIGIN}/index.html?manual&${qs}`);
-await p.waitForSelector("body[data-ready]", { timeout: 60000 });
+await p.waitForSelector("body[data-ready]", { timeout: 60000 }).catch((e) => { console.log(errs.join("\n")); throw e; });
 const dir = fs.mkdtempSync("/tmp/walk-"); let n = 0;
 const steps = script.split(",").map((s) => { const [k, t] = s.split(":"); return [k === "idle" ? [] : k.split("+"), +t]; });
 // "tp:800" places the player at world x 800 (on the ground there) without recording frames

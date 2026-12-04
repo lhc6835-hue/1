@@ -9,6 +9,7 @@ import { makeBackdrop, makeClouds } from "../art/backdrop.js";
 import { growTree, growGiant, growBush, growFern, growRock, growLog, growStump, growMushrooms, grassTuft, flowerPatch } from "../art/flora.js";
 import { building, smallProp } from "../art/props.js";
 import { growTree2, growBough } from "../art/trees.js";
+import { grassClump, fernPlant, flowerPlant, FLOWER_KINDS, mushroomCluster, litter, shrub } from "../art/groundcover.js";
 import { buildSunlight, Motes } from "./sunlight.js";
 import { Ambient } from "./ambient.js";
 import { T } from "./tiles.js";
@@ -30,11 +31,11 @@ export class Area {
     this.lights = [...data.lights];
     this.buildings = [];
     this.bakeDecor();
-    this.autoDecorate();
     this.makeFront();
     this.makeRays();
     this.sun = null;
     if (!data.interior && data.biome !== "cave") { const t1 = performance.now(); this.sun = buildSunlight(this); this.motes = new Motes(this.sun); this.ambient = new Ambient(this); this.sunTime = performance.now() - t1; }
+    this.autoDecorate();
     this.buildTime = performance.now() - t0;
   }
 
@@ -44,14 +45,14 @@ export class Area {
     switch (p.kind) {
       case "tree": return growTree({ species: p.species || "oak", h: p.h, seed: s, pal, blossom: this.season === "spring" && p.blossom !== false && rand(s) > 0.6, thick: p.thick });
       case "giant": return growGiant({ seed: s, pal, h: p.h || p.y + 40, w: p.w || 44 });
-      case "bush": return growBush(s, pal, p.w || 18, false);
-      case "berrybush": return growBush(s, pal, p.w || 18, true);
-      case "fern": return growFern(s, pal);
+      case "bush": return shrub(s, pal, p.w || 18, false);
+      case "berrybush": return shrub(s, pal, p.w || 18, true);
+      case "fern": { const f = fernPlant(s, pal, 1); return { buf: f.frames[1], ax: f.ax, ay: f.ay }; }
       case "rock": return growRock(s, pal, p.w || 14, p.h || 9, p.mossy !== false);
       case "log": return growLog(s, pal, p.len || 40);
       case "stump": return growStump(s, pal);
-      case "mushrooms": return growMushrooms(s, p.variant || "brown");
-      case "flowers": return flowerPatch(s, pal);
+      case "mushrooms": { if (p.variant === "glow") return growMushrooms(s, "glow"); const m = mushroomCluster(s, p.variant === "red" ? "red" : "brown"); return { buf: m.frames[0], ax: m.ax, ay: m.ay }; }
+      case "flowers": { const f = flowerPlant(s, pal, FLOWER_KINDS[s % FLOWER_KINDS.length]); return { buf: f.frames[1], ax: f.ax, ay: f.ay }; }
       case "building": return building(p.type, s, pal);
       default: return smallProp(p.kind, s, pal);
     }
@@ -174,27 +175,52 @@ export class Area {
     for (const l of r.lights || []) this.lights.push({ x: p.x + l.x, y: p.y + l.y, r: l.r, color: l.color, k: l.k, flicker: l.flicker, night: l.night, fire: l.fire });
     if (r.windows) for (const w of r.windows) this.lights.push({ x: p.x + w.x, y: p.y + w.y, r: 26, color: "#ffb060", k: 0.55, night: true, window: { x: p.x + w.x - w.w / 2, y: p.y + w.y - w.h / 2, w: w.w, h: w.h } });
   }
-  // grass tufts and flowers scattered on open soil surfaces (deterministic)
+  // ground cover, placed by ecology rather than by a dice roll per pixel: grass thickens in meadow patches and in
+  // light, flowers grow in sunny drifts of one species, ferns and mushrooms keep to shade and tree roots, litter
+  // gathers under crowns. Deterministic per map.
   autoDecorate() {
     this.tufts = [];
     if (this.data.interior || this.data.biome === "cave") return;
-    const tuftCache = [];
-    for (let i = 0; i < 10; i++) tuftCache.push(grassTuft(i + 5, this.pal, 5 + (i % 4) * 2));
-    this.tuftSprites = tuftCache.map((t) => ({ ax: t.ax, ay: t.ay, frames: t.frames.map((f) => f.toCanvas()) }));
-    for (let x = 4; x < this.Wpx - 4; x += 3) {
+    const pal = this.pal, toC = (sp) => ({ ax: sp.ax, ay: sp.ay, frames: sp.frames.map((f) => f.toCanvas()) });
+    const pool = {
+      grass: [0, 1, 2, 3].map((tl) => Array.from({ length: 5 }, (_, i) => toC(grassClump(100 + tl * 10 + i, pal, 5 + tl * 3, 0.3 + tl * 0.2)))),
+      fern: Array.from({ length: 6 }, (_, i) => toC(fernPlant(200 + i, pal, i < 3 ? 0.8 : 1.1))),
+      flower: FLOWER_KINDS.map((k, j) => Array.from({ length: 3 }, (_, i) => toC(flowerPlant(300 + j * 10 + i, pal, k)))),
+      mush: ["brown", "brown", "red", "pale"].map((k, i) => toC(mushroomCluster(400 + i, k))),
+      litter: Array.from({ length: 8 }, (_, i) => toC(litter(500 + i, pal))),
+    };
+    const light = (x, y) => { const S = this.sun; if (!S) return 0.5; const xi = Math.round(x), yi = Math.round(y); return xi < 0 || yi < 0 || xi >= S.Wm || yi >= S.Hm ? 0.5 : S.T[yi * S.Wm + xi]; };
+    const trunks = this.trees.map((t) => t.x);
+    const wet = (x, y) => this.data.waterBodies.some((w) => x > w.x0 - 3 && x < w.x1 + 3 && y > w.y0 - 4 && y < w.y1 + 4);
+    let lastFern = -99, lastMush = -99;
+    const flowers = FLOWER_KINDS.length;
+    for (let x = 3; x < this.Wpx - 3; x += 2) {
       const tx = Math.floor(x / TILE);
       let sy = null;
       for (let ty = 1; ty < this.map.h; ty++) {
         const t = this.map.get(tx, ty), m = this.map.mat(tx, ty);
-        if (t === T.SOLID || (t >= 2 && t <= 7)) {
-          if (m === M.SOIL || m === M.MOSSSTONE) sy = this.surfaceY(x, ty);
-          break;
-        }
+        if (t === T.SOLID || (t >= 2 && t <= 7)) { if (m === M.SOIL || m === M.MOSSSTONE) sy = this.surfaceY(x, ty); break; }
+        if (t === T.WATER) break;
       }
-      if (sy === null) continue;
-      const dens = noise1(x * 0.02, 7);
-      if (dens < 0.42 || rand(x, 3) > dens) continue;
-      this.tufts.push({ x, y: sy + 1, s: Math.floor(rand(x, 9) * this.tuftSprites.length), ph: rand(x, 4) * 6 });
+      if (sy === null || wet(x, sy)) continue;
+      const L = (light(x, sy - 3) + light(x - 4, sy - 8)) / 2;
+      const meadow = noise1(x * 0.018, 7), near = trunks.reduce((m, tx2) => Math.min(m, Math.abs(tx2 - x)), 999);
+      const r = (k) => rand(x, k);
+      const add = (sp, layer, kind) => this.tufts.push({ x: x + Math.round(r(91) * 2 - 1), y: sy + 1, sp, ph: r(4) * 6, layer, kind });
+      // ferns and mushrooms: shade, tree roots; never crowded
+      if (x - lastFern > 16 && r(11) < (L < 0.45 ? 0.07 : 0.015) + (near < 26 ? 0.06 : 0)) { add(pool.fern[Math.floor(r(12) * 6)], "back", "fern"); lastFern = x; continue; }
+      if (x - lastMush > 40 && near < 30 && L < 0.6 && r(13) < 0.05) { add(pool.mush[Math.floor(r(14) * 4)], "back", "still"); lastMush = x; }
+      // flowers: in drifts of one species, where light reaches the floor
+      const drift = noise1(x * 0.035, 21);
+      if (L > 0.25 && drift > 0.5 && r(15) < 0.7 * (drift - 0.4)) {
+        const kind = Math.floor(noise1(x * 0.008, 23) * flowers * 1.6) % flowers;
+        add(pool.flower[kind][Math.floor(r(16) * 3)], kind === 3 ? "back" : "front", "plant");
+      }
+      // grass: thick in meadows and light, thin under the crowns and on the path's worn line
+      const gp = 0.08 + meadow * 0.55 + L * 0.25 - (near < 14 ? 0.15 : 0);
+      if (r(17) < gp) { const tall = clamp(Math.floor(meadow * 1.6 + L * 1.2 + noise1(x * 0.07, 24) * 1.6 + r(18) * 1.2 - 0.6), 0, 3); add(pool.grass[tall][Math.floor(r(19) * 5)], tall >= 2 && r(20) < 0.5 ? "back" : "front", "grass"); }
+      // litter: under crowns and near trunks
+      if (r(21) < (near < 60 ? 0.07 : 0.025) + (1 - L) * 0.03) add(pool.litter[Math.floor(r(22) * 8)], "back", "still");
     }
   }
   surfaceY(x, ty) {
@@ -517,17 +543,22 @@ export class Area {
       }
     }
   }
-  drawTufts(ctx, cam, env, actors) {
+  drawTufts(ctx, cam, env, actors, layer = "front") {
     if (!this.tufts.length) return;
     const t = env.t, wind = env.wind;
     for (const g of this.tufts) {
-      const sx = g.x - cam.x;
-      if (sx < -10 || sx > W + 10) continue;
-      let f = 1 + Math.round(Math.sin(t * (1.2 + wind) + g.x * 0.05 + g.ph) * Math.min(1, 0.4 + wind));
-      // bend away from anyone walking through
-      for (const a of actors) if (Math.abs(a.x - g.x) < 6 && Math.abs(a.y - g.y) < 6) f = a.x < g.x ? 2 : 0;
-      const s = this.tuftSprites[g.s];
-      ctx.drawImage(s.frames[clamp(f, 0, 2)], Math.round(sx - s.ax), Math.round(g.y - cam.y - s.ay));
+      if (g.layer !== layer) continue;
+      const sx = g.x - cam.x, s = g.sp;
+      if (sx < -20 || sx > W + 20) continue;
+      let f = 0;
+      if (s.frames.length === 3) {
+        // each kind has its own rhythm: grass flickers, flowers nod, ferns heave slowly
+        const sp = g.kind === "fern" ? 0.6 : g.kind === "plant" ? 0.9 : 1.3;
+        f = 1 + Math.round(Math.sin(t * (sp + wind * 0.8) + g.x * 0.05 + g.ph) * Math.min(1, 0.35 + wind * 0.8));
+        for (const a of actors) if (Math.abs(a.x - g.x) < (g.kind === "fern" ? 12 : 6) && Math.abs(a.y - g.y) < 8) f = a.x < g.x ? 2 : 0;
+        f = clamp(f, 0, 2);
+      }
+      ctx.drawImage(s.frames[f], Math.round(sx - s.ax), Math.round(g.y - cam.y - s.ay));
     }
   }
   drawFront(ctx, cam, player) {

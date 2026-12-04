@@ -43,6 +43,19 @@ export function renderTerrain(data, pal) {
     r = 1e9;
     for (let x = W - 1; x >= 0; x--) { const i = y * W + x; r = s[i] ? Math.min(BAND[i], r + 1.1) : 1e9; BAND[i] = r; }
   }
+  // pits: air between two steep walls (each wall continuing upward from that row) and no wider than PIT_W gets a
+  // dark earth back wall, so a dug hollow reads as a hole in the ground instead of a window onto the sky
+  const PIT_W = 140, pit = new Uint8Array(W * H); PIT = pit;
+  for (let y = 0; y < H; y++) {
+    let x = 0;
+    while (x < W) {
+      if (s[y * W + x]) { x++; continue; }
+      let x1 = x; while (x1 < W && !s[y * W + x1]) x1++;
+      const wl = x - 1, wr = x1;
+      if (wl >= 0 && wr < W && x1 - x <= PIT_W && depth[y * W + wl] >= 1 && depth[y * W + wr] >= 1) for (let k = x; k < x1; k++) pit[y * W + k] = Math.min(255, Math.min(depth[y * W + wl], depth[y * W + wr]));
+      x = x1;
+    }
+  }
   const chunks = [];
   for (let cx = 0; cx < W; cx += CHUNK) {
     const cw = Math.min(CHUNK, W - cx);
@@ -53,6 +66,19 @@ export function renderTerrain(data, pal) {
       // background wall
       const bgk = map.bg[Math.floor(y / TILE) * map.w + Math.floor(x / TILE)];
       if (bgk && !s[i]) { bgb.d[y * cw + lx] = hex(bgPixel(bgk, x, y, pal, s, W, H)); anyBg = true; }
+      else if (pit[i]) {
+        bgb.d[y * cw + lx] = hex(pitWall(x, y, pit[i], s, W)); anyBg = true;
+        // grass and moss spilling over the rim and trailing down the side walls (in front, in the terrain layer)
+        const dl = s[i - 1] ? 1 : s[i - 2] ? 2 : s[i - 3] ? 3 : 0, dr = s[i + 1] ? 1 : s[i + 2] ? 2 : s[i + 3] ? 3 : 0, dw = dl || dr;
+        if (dw) {
+          // strands of different lengths per column; the outer strands are shorter
+          const len = (8 + noise1(x * 0.9, 64) * 34) * (dw === 1 ? 1 : dw === 2 ? 0.6 : 0.3);
+          if (pit[i] < len && noise2(x * 0.8, y * 0.25, 65) > 0.15) {
+            const t = pit[i] / Math.max(1, len);
+            buf.d[y * cw + lx] = hex(pit[i] < 3 ? pal.grass[4 - (dw > 1 ? 1 : 0)] : t > 0.8 ? pal.moss[2] : pal.grass[clamp(4 - Math.round(t * 2) - (dw === 3 ? 1 : 0), 1, 4)]);
+          }
+        }
+      }
       if (s[i]) { buf.d[y * cw + lx] = hex(solidPixel(mat[i], x, y, depth[i], above[i], s, W, H, pal, data)); continue; }
       // decorations in air: grass blades above soil surfaces, roots/moss under overhangs
       const below = y + 1 < H ? i + W : -1;
@@ -138,7 +164,7 @@ function solidPixel(m, x, y, d, up, s, W, H, pal, data) {
         const hd = Math.min(hl, hr), side = hl <= hr ? -1 : 1;
         // only cuts that open to the sky (not the walls of an enclosed pocket)
         const ax = x + side * (hd + 2);
-        let open = true; for (let yy = y - 1; yy > y - 40 && yy >= 0; yy -= 2) if (s[yy * W + ax]) { open = false; break; }
+        let open = !(PIT && PIT[y * W + ax]); if (open) for (let yy = y - 1; yy > y - 40 && yy >= 0; yy -= 2) if (s[yy * W + ax]) { open = false; break; }
         if (open && hd < 22 && d > hd * 1.6 + 6) { const r = rockFace(x, y, hd, side, d, pal, data); if (r) return r; }
       }
       return soilPixel(x, y, d, up, airL, airR, pal, data, grassD);
@@ -257,7 +283,17 @@ function rockFace(x, y, hd, side, d, pal, data, always = false) {
   const wet = data.waterBodies && data.waterBodies.some((w) => x > w.x0 - 14 && x < w.x1 + 14 && y > w.y0 - 10);
   return wet ? mix(c, "#24404a", 0.3) : c;
 }
-let BAND = null, BW = 0;
+// the back wall of a pit: dark loam, darker with depth and toward the side walls, roots and stones in low relief
+function pitWall(x, y, d, s, W) {
+  let side = 99; for (let k = 1; k < 10; k++) if (s[y * W + x - k] || s[y * W + x + k]) { side = k; break; }
+  const n = noise2(x * 0.18, y * 0.22, 61), deep = clamp((d - 3) / 50);
+  let k = 2 - Math.round(deep * 1.5) - (side < 3 ? 1 : 0) + (n > 0.68 ? 1 : n < 0.25 ? -1 : 0);
+  if (d < 5) k -= 1;                                                       // shadow just under the rim
+  if (Math.abs(noise2(x * 0.06 + noise1(y * 0.1, 62) * 1.5, y * 0.12, 63) - 0.5) < 0.025 && d < 30) k += 1; // roots
+  const ramp = ["#120e0c", "#1c1612", "#2a201a", "#382a20"];
+  return ramp[clamp(k, 0, 3)];
+}
+let BAND = null, BW = 0, PIT = null;
 function soilPixel(x, y, d0, up, airL, airR, pal, data, cap) {
   // layers follow the relaxed band depth; the grass lip still uses the true depth
   const bd = BAND && d0 > cap + 2 ? BAND[y * BW + x] : 1e9;
@@ -286,8 +322,9 @@ function soilPixel(x, y, d0, up, airL, airR, pal, data, cap) {
   }
   // roots: wandering threads from the surface, thick near the top, fading with depth
   if (dH > cap && dH < 34) {
-    const rn = noise2(x * 0.16 + noise1(y * 0.05, 8) * 2, y * 0.035, 21);
-    const thick = 0.035 * (1 - dH / 34) + 0.008;
+    // threads wander mostly sideways and only where a root system is (patchy), so they never form a row of ticks
+    const rn = noise2(x * 0.045 + noise1(y * 0.08, 8) * 1.5, y * 0.11 + noise1(x * 0.03, 9) * 2, 21);
+    const thick = (0.03 * (1 - dH / 34) + 0.006) * (noise1(x * 0.012, 22) > 0.45 ? 1 : 0);
     if (Math.abs(rn - 0.5) < thick) return SOIL.root[clamp(Math.round(2 - dH / 14 + edge * 0.5), 0, 2)];
   }
   // bands

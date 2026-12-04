@@ -6,27 +6,30 @@ import { W, H } from "../core/util.js";
 import { drawLighting, drawWeather } from "../engine/lighting.js";
 
 let wl = null;
+const skip = (k) => typeof window !== "undefined" && window.__skip && window.__skip.includes(k); // debug: hide a layer
 export function renderWorld(ctx, area, cam, env, drawActors, dt = 1 / 60, player = { x: -999, y: -999 }) {
   const data = area.data;
   if (data.biome !== "cave" && !data.interior) area.drawSky(ctx, env, cam); else { ctx.fillStyle = "#0a0910"; ctx.fillRect(0, 0, W, H); }
-  area.drawBackdrop(ctx, cam, env);
+  if (!skip("backdrop")) area.drawBackdrop(ctx, cam, env);
   area.drawRays(ctx, cam, env);
-  if (area.ambient) area.ambient.drawBack(ctx, cam, env);
+  if (!skip("ambient")) if (area.ambient) area.ambient.drawBack(ctx, cam, env);
   if (!wl) { wl = document.createElement("canvas"); wl.width = W; wl.height = H; }
   const w = wl.getContext("2d"); w.imageSmoothingEnabled = false; w.clearRect(0, 0, W, H);
-  area.drawWorldBack(w, cam, env);
-  area.drawTerrain(w, cam);
-  area.drawAnimated(w, cam, env);
-  area.drawDapples(w, cam, env);
+  if (!skip("worldback")) area.drawWorldBack(w, cam, env);
+  if (!skip("terrain")) area.drawTerrain(w, cam);
+  if (!skip("anim")) area.drawAnimated(w, cam, env);
+  if (!skip("dapples")) area.drawDapples(w, cam, env);
+  area.drawTufts(w, cam, env, [player], "back");
   const actors = drawActors ? drawActors(w) || [] : [];
   area.drawTufts(w, cam, env, actors);
-  area.drawSunGround(w, cam, env);
-  ctx.drawImage(wl, 0, 0);
-  area.drawWater(ctx, cam, env);
+  if (!skip("sunground")) area.drawSunGround(w, cam, env);
+  if (!skip("world")) ctx.drawImage(wl, 0, 0);
+  if (!skip("water")) area.drawWater(ctx, cam, env);
   area.drawSecrets(ctx, cam, player, dt);
   if (area.ambient) area.ambient.drawFront(ctx, cam, env);
-  area.drawSunAir(ctx, cam, env, dt);
-  area.drawFront(ctx, cam, player);
-  drawLighting(ctx, env, area.lights, cam);
+  if (!skip("sunair")) area.drawSunAir(ctx, cam, env, dt);
+  if (!skip("front")) area.drawFront(ctx, cam, player);
+  if (!skip("light")) drawLighting(ctx, env, area.lights, cam);
   drawWeather(ctx, env, cam, data.interior);
 }
+export const worldLayer = () => wl;

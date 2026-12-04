@@ -2,10 +2,11 @@
 import { W, H } from "../../src/core/util.js";
 import { Area } from "../../src/world/area.js";
 import { computeEnv } from "../../src/time/clock.js";
-import { renderWorld } from "../../src/world/render.js";
+import { renderWorld, worldLayer } from "../../src/world/render.js";
 import { MAPS } from "../../src/data/maps/index.js";
 export default async function (cv, q) {
   const Z = +(q.get("z") || 3);
+  window.__skip = (q.get("skip") || "").split(",");
   const data = MAPS[q.get("map") || "forest_edge"]();
   const area = new Area(data, q.get("season") || "summer");
   console.log("env", JSON.stringify({ sun: 0, ...Object.fromEntries(Object.entries(computeEnv({ time: (+q.get("hour") || 9) * 60, weather: "clear" }, 12, data.interior, data.biome)).filter(([k, v]) => typeof v === "number")) }));
@@ -24,6 +25,8 @@ export default async function (cv, q) {
   const sheet = bakeSheet(playerDesign({}), ["idle"]);
   area.ambient?.update(0.016, cam, env);
   renderWorld(ctx, area, cam, env, (w) => { drawFrame(w, sheet, "idle", 0, 1, px - cam.x, py - cam.y); return [{ x: px, y: py }]; }, 0);
+  if (q.get("debug") === "bd") { ctx.fillStyle = "#f0f"; ctx.fillRect(0, 0, W, H); const L = area.backdrop[+q.get("layer") || 0]; ctx.drawImage(L.canvas, -Math.round(cam.x * L.f), -Math.round(cam.y * L.f)); }
+  if (q.get("debug") === "wl") { ctx.fillStyle = "#f0f"; ctx.fillRect(0, 0, W, H); ctx.drawImage(worldLayer(), 0, 0); }
   if (q.get("debug") === "shaft" || q.get("debug") === "ground") { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.drawImage(q.get("debug") === "shaft" ? area.sun.shaft : area.sun.ground, -cam.x, -cam.y); }
   const c = cv.getContext("2d"); c.imageSmoothingEnabled = false; c.drawImage(off, 0, 0, W * Z, H * Z);
 }

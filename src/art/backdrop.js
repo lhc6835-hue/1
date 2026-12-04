@@ -55,6 +55,7 @@ function tintBuf(b, haze, k, dark = 1) {
   b.tint((c) => shade(mix(c, hz, k), dark));
 }
 
+const BAYER2 = [0, 0.5, 0.75, 0.25];
 export function makeBackdrop(data, pal, seed = 7) {
   const biome = data.biome;
   if (biome === "interior") return [];
@@ -127,22 +128,32 @@ export function makeBackdrop(data, pal, seed = 7) {
 // ridged mountain range: sharp crests, the face toward the sun lit, the other side in haze-blue shadow
 function range(buf, base, amp, freq, seed, col, lit, sharp, snow) {
   const hAt = (x) => { const r = 1 - Math.abs(fbm(x * freq, 0.3, seed, 4) * 2 - 1); return (r ** (1 + sharp)) * amp + fbm(x * freq * 0.4, 0.8, seed + 1, 2) * amp * 0.6; };
-  for (let x = 0; x < buf.w; x++) {
-    const h = hAt(x), top = Math.round(base - h), slope = hAt(x + 2) - hAt(x - 2);
+  const Wb = buf.w, h = new Float32Array(Wb);
+  for (let x = 0; x < Wb; x++) h[x] = hAt(x);
+  // peaks and the valleys between them
+  const peaks = [], vals = [0];
+  for (let x = 3; x < Wb - 3; x++) {
+    if (h[x] >= h[x - 1] && h[x] > h[x + 1] && h[x] >= h[x - 3] && h[x] >= h[x + 3]) peaks.push(x);
+    if (h[x] <= h[x - 1] && h[x] < h[x + 1] && h[x] <= h[x - 3] && h[x] <= h[x + 3]) vals.push(x);
+  }
+  vals.push(Wb - 1);
+  // each peak owns the slope between its valleys: the sun side (left) is lit down to a spur line that runs from the
+  // summit down and outward; the far side is in shade. Valley seams slant too, so no edge is vertical.
+  const spurAt = (p, y) => p + (y - (base - h[p])) * (0.3 + rand(p, seed) * 0.35) + noise1(y * 0.07 + p, seed + 2) * 5;
+  const seamAt = (v, y) => v + (y - (base - h[v])) * (0.35 + rand(v, seed + 1) * 0.3) + noise1(y * 0.05 + v, seed + 3) * 4;
+  for (let x = 0; x < Wb; x++) {
+    const top = Math.round(base - h[x]);
     for (let y = Math.max(0, top); y < buf.h; y++) {
       const dy = y - top;
-      // sun from the left: slopes rising to the right (slope > 0) face the sun
-      // the facet a pixel belongs to is read from the crest above it, slid along the slope, and fades with depth
-      // so faces read as wedges under the ridge, never as columns down the whole range
-      const sx = x + dy * (noise2(x * 0.02, y * 0.02, seed + 9) - 0.5) * 1.2, sl = hAt(sx + 2) - hAt(sx - 2);
-      const fk = clamp(1 - dy / (18 + noise1(x * 0.05, seed + 3) * 26));
-      const face = 0.5 + (sl > 0.4 ? 0.5 : sl < -0.4 ? -0.5 : 0) * fk;
-      const gully = noise2(x * 0.06, y * 0.03, seed + 4) > 0.62 - face * 0.1;
-      let c = face > 0.6 ? mix(col, lit, (gully ? 0.35 : 0.75) * (face - 0.5) * 2) : face < 0.4 ? mix(col, "#3e5468", (gully ? 0.18 : 0.05) + (0.5 - face) * 0.1) : mix(col, lit, 0.2 + (gully ? 0.05 : 0));
+      // which peak's slope is this pixel on (valley seams lean, so look them up per row)
+      let vi = 0; while (vi < vals.length - 1 && x >= seamAt(vals[vi + 1], y)) vi++;
+      const p = peaks.find((q) => q > vals[vi] - 2 && q < (vals[vi + 1] ?? Wb) + 2);
+      let sunny = p !== undefined ? x < spurAt(p, y) : h[Math.min(Wb - 1, x + 2)] > h[Math.max(0, x - 2)];
+      // light and shade are strongest under the crest and dissolve into haze lower down (dithered, so no hard line)
+      const fade = clamp((dy - 4) / (34 + noise1(x * 0.03, seed + 6) * 30)), fd = fade + (BAYER2[(y & 1) * 2 + (x & 1)] - 0.5) * 0.25;
+      let c = fd > 0.85 ? mix(col, lit, 0.2) : sunny ? mix(col, lit, fd > 0.5 ? 0.42 : 0.62) : mix(col, "#3e5468", fd > 0.5 ? 0.05 : 0.12);
       if (dy < 1) c = mix(c, lit, 0.5);
-      if (snow && dy < 4 + noise1(x * 0.3, seed) * 5 && h > amp * 0.6) c = mix("#eef2f6", c, 0.3);
-      // fade the base of the range into haze
-      c = mix(c, col, clamp((dy - 30) / 60) * 0.3);
+      if (snow && dy < 4 + noise1(x * 0.3, seed) * 5 && h[x] > amp * 0.6) c = mix("#eef2f6", c, 0.3);
       buf.px(x, y, c);
     }
   }
