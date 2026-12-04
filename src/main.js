@@ -23,13 +23,20 @@ if (preview) {
   const audio = new Audio();
   const wake = () => audio.unlock();
   addEventListener("keydown", wake); addEventListener("pointerdown", wake);
+  cv.addEventListener("pointerdown", () => { cv.focus?.(); window.focus(); });
   app = new Game(input, { audio, skipTitle: q.has("skiptitle") });
   window.__game = app;
 }
 window.__field = app;
+document.getElementById("loading")?.remove();
 const areaOf = () => app.area?.map ? app.area : app.cur;
 
-function fit() { const z = Math.max(1, Math.floor(Math.min(innerWidth / W, innerHeight / H))); cv.style.width = W * z + "px"; cv.style.height = H * z + "px"; }
+// whole-pixel scale when the window allows it; a fractional shrink on screens narrower than 480px
+function fit() {
+  const hint = document.getElementById("hint")?.offsetHeight || 0;
+  const r = Math.min(innerWidth / W, (innerHeight - hint) / H), z = r >= 1 ? Math.floor(r) : r;
+  cv.style.width = W * z + "px"; cv.style.height = H * z + "px";
+}
 addEventListener("resize", fit); fit();
 let last = performance.now();
 function frame(now) {

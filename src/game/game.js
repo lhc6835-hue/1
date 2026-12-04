@@ -198,7 +198,8 @@ export class Game {
   openShop(id) { this.toast("상점은 아직 준비 중이다."); }
   lanternCutscene() { this.toast("(등불 연출 준비 중)"); }
   askName() {
-    const v = typeof window !== "undefined" && window.prompt ? window.prompt("이름을 알려 주세요", this.state.playerName) : null;
+    let v = null;
+    try { v = typeof window !== "undefined" && window.prompt ? window.prompt("이름을 알려 주세요", this.state.playerName) : null; } catch { v = null; }   // sandboxes may block prompt
     if (v && v.trim()) this.state.playerName = v.trim().slice(0, 10);
   }
   refreshLook() { this.playerSheet = bakeSheet(playerDesign(this.state.equip)); }
