@@ -8,7 +8,7 @@ export default async function (cv, q) {
   const who = q.get("who") || "player";
   let D;
   if (who === "player") D = playerDesign(JSON.parse(q.get("eq") || "{}"));
-  else { const m = await import("../../src/sprites/npcs.js"); D = m.NPC_DESIGNS[who]; }
+  else { const m = await import("../../src/sprites/npcdesigns.js"); D = m.npcDesign(who); }
   const names = (q.get("anims") || "idle,walk,run").split(",");
   const step = +(q.get("step") || 1), Z = +(q.get("z") || 3), crop = +(q.get("crop") || 0);
   const t0 = performance.now();
