@@ -42,7 +42,7 @@ function blend(D, A, Bp, k) {
 const H = (D, dy = 0, dx = 0) => [dx, -hipH(D) + dy];
 
 // ---------------------------------------------------------------- locomotion
-export function walkCycle(D) { return (D.body.thigh + D.body.shin) * 1.62 * (D.gait?.stride ?? 1); }
+export function walkCycle(D) { return (D.body.thigh + D.body.shin) * 1.8 * (D.gait?.stride ?? 1); }
 function walkLeg(D, q, S, lift) {
   if (q < 0.5) {
     const u = q / 0.5, x = S / 2 - u * S;
@@ -73,7 +73,7 @@ function walk(D, t) {
   P.wing = 0.4 + 0.2 * Math.sin(TAU * t * 2);
   return P;
 }
-export function runCycle(D) { return (D.body.thigh + D.body.shin) * 2.9 * (D.gait?.stride ?? 1); }
+export function runCycle(D) { return (D.body.thigh + D.body.shin) * 3.1 * (D.gait?.stride ?? 1); }
 function runLeg(D, q, C) {
   const st = 0.36, half = C * st / 2;
   if (q < st) {
@@ -313,4 +313,4 @@ export const ANIMS = {
   cough: [cough, 16, 10, false], sniff: [sniff, 12, 8, false], earflick: [earflick, 6, 12, false], pray: [pray, 24, 6, true], tinker: [tinker, 16, 10, true], hop: [hop, 12, 10, true], kick: [kick, 10, 12, false],
 };
 // how far the body travels per frame of a baked animation, used to push cloth (model px/s)
-export const ANIM_VEL = { walk: [68, 0], run: [128, 0], rise: [40, -260], apex: [40, 0], fall: [40, 220], glide: [90, 30], roll: [175, 0], swim: [40, 0], climb: [0, -40], attack3: [60, 0], land: [0, 0] };
+export const ANIM_VEL = { walk: [54, 0], run: [108, 0], rise: [40, -260], apex: [40, 0], fall: [40, 220], glide: [90, 30], roll: [175, 0], swim: [40, 0], climb: [0, -40], attack3: [60, 0], land: [0, 0] };

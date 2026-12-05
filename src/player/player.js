@@ -5,7 +5,8 @@ import { approach, clamp, TILE, sign } from "../core/util.js";
 import { moveBody, T } from "../world/tiles.js";
 import { poseFor } from "../characters/anim.js";
 
-const GRAV = 900, WALK = 68, RUN = 128, ACC = 700, DEC = 900, AIR = 520;
+// ground speeds are calmer than the old ones; air keeps the old speeds so every jump still reaches as far
+const GRAV = 900, WALK = 54, RUN = 108, AIR_WALK = 68, AIR_RUN = 128, ACC = 700, DEC = 900, AIR = 520;
 const JUMP = 292, COYOTE = 0.1, BUFFER = 0.13;
 
 export class Player {
@@ -63,7 +64,7 @@ export class Player {
       this.vy = cv * 52; this.vx = this.vineClimb ? ax * 30 : 0;
       if (cv) this.dist += Math.abs(this.vy * dt);
       this.setAnim("climb");
-      if (free && input.hit("jump")) { this.climbing = false; this.vy = -JUMP * 0.75; this.vx = ax * WALK; g.sfx("jump"); }
+      if (free && input.hit("jump")) { this.climbing = false; this.vy = -JUMP * 0.75; this.vx = ax * AIR_WALK; g.sfx("jump"); }
       else {
         const prevY = this.y;
         this.y += this.vy * dt; this.x += this.vx * dt;
@@ -115,13 +116,13 @@ export class Player {
     this.guarding = free && input.held("guard") && this.onGround && st.flags.hasSword;
 
     // ---- horizontal
-    let target = ax * (wantRun ? RUN : WALK);
+    let target = ax * (this.onGround ? (wantRun ? RUN : WALK) : (wantRun ? AIR_RUN : AIR_WALK));
     if (this.guarding) target = ax * 22;
     if (this.swimming) target = ax * 48;
     const a = !this.onGround ? AIR : ax ? ACC : DEC;
     this.vx = approach(this.vx, target, a * dt);
     if (ax && sign(ax) !== this.facing && !this.guarding) {
-      if (this.onGround && Math.abs(this.vx) < 90) this.turnT = 0.09;
+      if (this.onGround && Math.abs(this.vx) < 80) this.turnT = 0.09;
       this.facing = sign(ax);
     }
     // ---- jump
@@ -177,7 +178,7 @@ export class Player {
     if (this.onGround && Math.abs(this.vx) > 10 && this.attackT < 0) {
       this.dist += Math.abs(this.vx) * dt;
       this.stepAcc += Math.abs(this.vx) * dt;
-      const stride = Math.abs(this.vx) > 100 ? 26 / 2 : 18 / 2;
+      const stride = Math.abs(this.vx) > 84 ? 25 : 14.5;   // half a walk/run cycle of the sheet
       if (this.stepAcc > stride) { this.stepAcc = 0; g.footstep(this); }
     }
   }
@@ -193,7 +194,7 @@ export class Player {
       if (this.vy < 60) return this.setAnim("apex");
       return this.setAnim("fall");
     }
-    if (Math.abs(this.vx) > 96) return this.setAnim("run");
+    if (Math.abs(this.vx) > 84) return this.setAnim("run");
     if (Math.abs(this.vx) > 6) return this.setAnim("walk");
     this.setAnim(this.g.state.idleOverride || "idle");
   }
