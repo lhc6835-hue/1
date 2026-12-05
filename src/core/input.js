@@ -48,6 +48,9 @@ export class Input {
       this.lastDevice = "keyboard";
     };
     const ku = (code) => { this.down.delete(code); this.released.add(code); };
+    // on-screen touch buttons drive the same codes as the keyboard
+    this.press = (code) => { if (!this.down.has(code)) this.pressed.add(code); this.down.add(code); this.lastDevice = "touch"; };
+    this.release = (code) => { if (this.down.has(code)) ku(code); };
     addEventListener("keydown", (e) => {
       if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
       if (["Tab", "Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Backspace"].includes(e.code)) e.preventDefault();
@@ -57,7 +60,7 @@ export class Input {
     });
     addEventListener("keyup", (e) => ku(e.code));
     addEventListener("blur", () => { this.down.clear(); });
-    addEventListener("mousedown", (e) => { if (e.target.closest && e.target.closest("#ui .panel, #ui button")) return; kd("Mouse" + e.button); });
+    addEventListener("mousedown", (e) => { if (e.target.closest && e.target.closest("#ui .panel, #ui button, #touch")) return; kd("Mouse" + e.button); });
     addEventListener("mouseup", (e) => ku("Mouse" + e.button));
     addEventListener("contextmenu", (e) => e.preventDefault());
   }
