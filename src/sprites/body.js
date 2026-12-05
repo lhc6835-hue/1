@@ -25,8 +25,9 @@ export function skeleton(D, P) {
   const ankleN = [P.footN[0], P.footN[1] - b.ankle], ankleF = [P.footF[0], P.footF[1] - b.ankle];
   const [kneeN, aN] = ik(hipN, ankleN, b.thigh, b.shin, 1);
   const [kneeF, aF] = ik(hipF, ankleF, b.thigh, b.shin, 1);
-  const [elN, haN] = fk(shN, P.armN[0] + P.lean * 0.6, b.upper, P.armN[1], b.fore);
-  const [elF, haF] = fk(shF, P.armF[0] + P.lean * 0.6, b.upper, P.armF[1], b.fore);
+  // poses store the elbow as a bend (negative = forearm folds forward, the way an elbow can bend)
+  const [elN, haN] = fk(shN, P.armN[0] + P.lean * 0.6, b.upper, -P.armN[1], b.fore);
+  const [elF, haF] = fk(shF, P.armF[0] + P.lean * 0.6, b.upper, -P.armF[1], b.fore);
   const headTilt = (P.head?.tilt || 0) + P.lean * 0.45;
   const headBase = add(add(neck, mul(up, b.neck)), [P.head?.dx || 0, P.head?.dy || 0]);
   return { hip, up, fwd, neck, sh, shN, shF, hipN, hipF, kneeN, kneeF, ankleN: aN, ankleF: aF, elN, elF, handN: haN, handF: haF, headBase, headTilt };

@@ -7,6 +7,8 @@ export function forestEdge() {
   b.profile([[0, 42], [14, 42], [18, 38], [30, 38], [38, 42], [52, 42], [56, 46], [70, 46], [72, 48], [80, 48], [82, 46], [96, 46], [97, 40], [118, 40], [122, 36], [150, 36], [158, 40], [170, 40], [174, 42], [196, 42], [204, 38], [222, 38], [230, 42], [250, 42]]);
   // the stream in the hollow
   b.water(70, 46, 81, 47, "stream");
+  // a mossy boulder at the foot of the cliff: the cliff alone (6 tiles) is higher than a jump
+  b.rect(91, 44, 94, 45, T.SOLID, M.MOSSSTONE);
   // a pocket behind the cliff face, hidden by a false wall
   b.carve(97, 43, 106, 45, BG.EARTH).secret(97, 43, 106, 45, "mossgate_hollow");
   b.gather("page1", 104, { y: 46, quest: "chronicle", hidden: true });
