@@ -6,7 +6,7 @@ import { moveBody, T } from "../world/tiles.js";
 import { poseFor } from "../characters/anim.js";
 
 // ground speeds are calmer than the old ones; air keeps the old speeds so every jump still reaches as far
-const GRAV = 900, WALK = 54, RUN = 108, AIR_WALK = 68, AIR_RUN = 128, ACC = 700, DEC = 900, AIR = 520;
+const GRAV = 900, WALK = 38, RUN = 108, AIR_WALK = 68, AIR_RUN = 128, ACC = 700, DEC = 900, AIR = 520;
 const JUMP = 292, COYOTE = 0.1, BUFFER = 0.13;
 
 export class Player {

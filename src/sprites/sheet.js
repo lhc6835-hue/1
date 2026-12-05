@@ -82,7 +82,7 @@ export function bakeSheet(D, names = Object.keys(ANIMS), opts = {}) {
     const def = ANIMS[name]; if (!def) continue;
     const [fn, n, fps0, loop, mode] = def;
     const cycle = mode === "walk" ? walkCycle(D) : mode === "run" ? runCycle(D) : mode === "climb" ? 16 : 0;
-    const speed = mode === "walk" ? 54 * (D.gait?.speed ?? 1) : mode === "run" ? 108 : mode === "climb" ? 52 : 0;
+    const speed = mode === "walk" ? 38 * (D.gait?.speed ?? 1) : mode === "run" ? 108 : mode === "climb" ? 52 : 0;
     const durs = mode === "keys" ? ATTACKS[name].map((k) => k[0]) : null;   // per-frame hold times (ms)
     const fps = mode === "keys" ? Math.round((1000 * n) / durs.reduce((a, b) => a + b, 0)) : mode ? Math.round((speed / cycle) * n) : fps0;
     const poses = [];

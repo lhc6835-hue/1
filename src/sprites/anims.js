@@ -313,4 +313,4 @@ export const ANIMS = {
   cough: [cough, 16, 10, false], sniff: [sniff, 12, 8, false], earflick: [earflick, 6, 12, false], pray: [pray, 24, 6, true], tinker: [tinker, 16, 10, true], hop: [hop, 12, 10, true], kick: [kick, 10, 12, false],
 };
 // how far the body travels per frame of a baked animation, used to push cloth (model px/s)
-export const ANIM_VEL = { walk: [54, 0], run: [108, 0], rise: [40, -260], apex: [40, 0], fall: [40, 220], glide: [90, 30], roll: [175, 0], swim: [40, 0], climb: [0, -40], attack3: [60, 0], land: [0, 0] };
+export const ANIM_VEL = { walk: [38, 0], run: [108, 0], rise: [40, -260], apex: [40, 0], fall: [40, 220], glide: [90, 30], roll: [175, 0], swim: [40, 0], climb: [0, -40], attack3: [60, 0], land: [0, 0] };
