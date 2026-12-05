@@ -17,7 +17,7 @@ const preview = q.has("field") || (q.has("manual") && q.has("map") && !q.has("ga
 await loadFonts();
 let app;
 if (preview) {
-  app = new Field({ map: q.get("map") || "forest_edge", hour: q.has("hour") ? +q.get("hour") : 9, season: q.get("season") || "summer", weather: q.get("weather") || "clear", clock: q.has("clock") });
+  app = new Field({ map: q.get("map") || "forest_edge", hour: q.has("hour") ? +q.get("hour") : 9, season: q.get("season") || "summer", weather: q.get("weather") || "clear", clock: q.has("clock"), wet: q.has("wet") ? +q.get("wet") : undefined, cover: q.has("cover") ? +q.get("cover") : undefined });
   app.input = input;
 } else {
   const audio = new Audio();

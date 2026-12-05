@@ -1,3 +1,4 @@
+import { mix } from "../core/util.js";
 // Palettes. Every ramp goes dark -> light and leans cool in shadow, warm in light (hue-shifted, not just darker).
 // Seasons swap foliage/ground ramps; regions swap the whole set.
 
@@ -62,6 +63,16 @@ export const SKY = {
 };
 // ambient light multiplier (what the world is tinted by) and sun strength
 export const AMBIENT = {
-  night: ["#3a4a7a", 0], predawn: ["#5a5a8a", 0.05], dawn: ["#d8a8a0", 0.5], morning: ["#f4ecdc", 0.9], day: ["#ffffff", 1],
-  afternoon: ["#fff0d8", 0.95], dusk: ["#f0a078", 0.55], evening: ["#7a6a9a", 0.12],
+  night: ["#4a5c8c", 0], predawn: ["#5a5a8a", 0.05], dawn: ["#d8a8a0", 0.5], morning: ["#f4ecdc", 0.9], day: ["#ffffff", 1],
+  afternoon: ["#fff0d8", 0.95], dusk: ["#eab494", 0.55], evening: ["#7c6c9e", 0.12],
 };
+
+// each region bends the season's foliage toward its own light: the village warm and golden, the ravine cool and
+// blue-green, the glade silvery teal, the ruins dry and dusty. Applied on top of the season.
+const BIOME_TINT = { village: ["#a8a050", 0.14], ravine: ["#2e6a78", 0.16], glade: ["#7ab8a8", 0.16], ruins: ["#8a7a52", 0.24] };
+export function biomePal(pal, biome) {
+  const t = BIOME_TINT[biome];
+  if (!t) return pal;
+  const tint = (ramp) => ramp.map((c) => { const m = mix(c, t[0], t[1]); return "#" + [m & 255, (m >>> 8) & 255, (m >>> 16) & 255].map((v) => v.toString(16).padStart(2, "0")).join(""); });
+  return { ...pal, leaf: tint(pal.leaf), leaf2: tint(pal.leaf2), grass: tint(pal.grass), moss: tint(pal.moss) };
+}

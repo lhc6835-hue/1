@@ -2,7 +2,7 @@
 // Also implements the `g` API the story data calls (q/qStart/flag/give/rel/...), see data/dialogue.js.
 import { W, H, TILE } from "../core/util.js";
 import { Area } from "../world/area.js";
-import { computeEnv, weatherFor, seasonOf, dateLabel, SEC_PER_HOUR } from "../time/clock.js";
+import { computeEnv, weatherFor, seasonOf, dateLabel, SEC_PER_HOUR, WeatherState } from "../time/clock.js";
 import { Camera } from "../camera/camera.js";
 import { Player } from "../player/player.js";
 import { MAPS } from "../data/maps/index.js";
@@ -61,6 +61,7 @@ export class Game {
   loadMap(id, at = {}) {
     const st = this.state;
     st.map = id; this.cur = this.area(id); this.data = this.cur.data;
+    this.cur.onThunder = (d) => this.audio?.thunder?.(d);
     let x = 48, y = null;
     const d = this.data;
     if (at.door) { const door = d.doors.find((o) => o.id === at.door); const spot = d.spots[at.door]; const p = door || spot; if (p) { x = p.x + (spot && !door ? 0 : 0); y = p.y; } }
@@ -86,7 +87,7 @@ export class Game {
   // ------------------------------------------------------------------ NPCs follow their schedules
   where(id) {
     const n = NPCS[id], h = this.hour;
-    const outdoors = !this.data.interior, bad = ["rain", "storm"].includes(this.weather);
+    const outdoors = !this.data.interior, bad = ["rain", "storm"].includes(this.dayWeather);
     const sched = (bad && n.rain) || (n.healthy && this.flag("helped_bram") ? n.healthy : n.schedule) || [];
     let e = null; for (const s of sched) if (h >= s[0]) e = s;
     if (!e) e = sched[sched.length - 1];
@@ -167,7 +168,9 @@ export class Game {
   get hour() { return this.state.time / 60; }
   get day() { return this.state.day; }
   get season() { return seasonOf(this.state.day); }
-  get weather() { return this.data?.interior ? "clear" : weatherFor(this.state.day, this.season); }
+  get weather() { return this.data?.interior ? "clear" : this.dayWeather; }
+  /** the weather outside, wherever the player is (indoors it keeps going: wet streets when you step out) */
+  get dayWeather() { return weatherFor(this.state.day, this.season); }
   get playerName() { return this.state.playerName; }
   q(id) { const s = this.state.quests[id]; return !s ? -1 : s.done ? 99 : s.step; }
   qStart(id) { if (this.state.quests[id]) return; this.state.quests[id] = { step: 0, done: false, t: this.state.day }; this.toast(`새 의뢰: ${QUESTS[id]?.name || id}`); }
@@ -274,7 +277,11 @@ export class Game {
         if (Math.floor(st.time / 60) !== before) this.placeNPCs();
       }
     }
-    this.env = computeEnv({ time: st.time, weather: this.weather }, this.t, this.data.interior, this.data.biome);
+    if (!this.wx) this.wx = new WeatherState(this.dayWeather);
+    this.wx.set(this.dayWeather);
+    const wx = this.wx;
+    this.env = computeEnv({ time: st.time, weather: wx.cur, weatherFrom: wx.from, weatherK: wx.k, wet: wx.wet, cover: wx.cover, windDir: wx.windDir }, this.t, this.data.interior, this.data.biome);
+    if (this.mode === "play" && !this.menu) wx.update(dt, computeEnv({ time: st.time, weather: wx.cur, weatherFrom: wx.from, weatherK: wx.k }, this.t, false, "forest"));
     const free = this.mode === "play" && !this.menu && !this.dialogue && !this.pending;
     if (this.menu) this.updateMenu();
     else if (this.dialogue) this.dialogue.update(dt, input);

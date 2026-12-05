@@ -56,6 +56,68 @@ function tintBuf(b, haze, k, dark = 1) {
 }
 
 const BAYER2 = [0, 0.5, 0.75, 0.25];
+// region profiles (falls: x positions as a fraction of the far layer's width)
+const PROFILE = {
+  forest:  { far: ["spread", "conifer", "slender", "spread", "vined", "conifer"], farGap: [16, 44], mid: ["ancient", "spread", "conifer", "vined", "rooted", "slender", "spread", "conifer"], midGap: [54, 120], falls: [0.72], pines: 0.5, mist: 0.2, rock: "#5c7486", rock2: "#4c6878", peaks: 0.3 },
+  village: { far: ["spread", "blossom", "sunleaf", "spread"], farGap: [30, 80], mid: ["spread", "blossom", "slender"], midGap: [150, 260], falls: [], fields: true, pines: 0.15, mist: 0, rock: "#6a7a84", rock2: "#5a7070", peaks: 0 },
+  ravine:  { far: ["conifer", "conifer", "slender", "conifer"], farGap: [12, 30], mid: ["conifer", "conifer", "broken", "slender", "conifer"], midGap: [44, 90], falls: [0.18, 0.46, 0.8], cliffs: true, pines: 0.85, mist: 0.6, rock: "#4e6478", rock2: "#3e5668", peaks: 1 },
+  glade:   { far: ["slender", "sunleaf", "slender", "blossom"], farGap: [18, 40], mid: ["slender", "sunleaf", "slender", "blossom"], midGap: [60, 120], falls: [0.5], pines: 0.1, mist: 0.9, rock: "#6a8490", rock2: "#5a7480", peaks: 0.5 },
+  ruins:   { far: ["broken", "spread", "conifer", "broken"], farGap: [24, 60], mid: ["broken", "spread", "rooted", "broken", "conifer"], midGap: [70, 150], falls: [], towers: true, pines: 0.3, mist: 0.3, rock: "#706c64", rock2: "#605a54", peaks: 0.2 },
+};
+// ravine: sheer walls standing in front of the far ranges, bedded and streaked, lit on their left faces
+function cliffWalls(buf, hz, seed, col, lit, dark) {
+  const rng = new Rng(seed);
+  for (let x0 = rng.range(-40, 40); x0 < buf.w; x0 += rng.range(160, 300)) {
+    const w = rng.range(50, 110), top = hz - rng.range(110, 170);
+    for (let x = Math.floor(x0); x < x0 + w; x++) {
+      const u = (x - x0) / w, edge = Math.min(u, 1 - u);
+      const t = top + (1 - Math.min(1, edge * 6)) * 40 + noise1(x * 0.08, seed) * 10;
+      for (let y = Math.round(t); y < hz + 30; y++) {
+        const bed = Math.floor((y + noise1(x * 0.03, seed + 1) * 6) / 7);
+        let c = u < 0.35 ? lit : col;
+        if (u > 0.8) c = dark;
+        if ((y + bed) % 7 === 0) c = mix(c, dark, 0.5);
+        if (noise2(x * 0.4, y * 0.02, seed + 2) > 0.8) c = mix(c, dark, 0.35);       // wet streaks run down
+        buf.px(x, y, c);
+      }
+    }
+  }
+}
+// village: farmland on the near valley floor: tilled strips, hedgerows, a few tiny roofs
+function fields(buf, base, seed, pal, hz0) {
+  const rng = new Rng(seed), cols = [mix(pal.grass[3], hz0, 0.45), mix("#a89a5a", hz0, 0.45), mix(pal.grass[2], hz0, 0.5), mix("#8a7a4a", hz0, 0.5)];
+  for (let x = 0; x < buf.w; x++) {
+    const top = Math.round(base - 6 - fbm(x * 0.006, 0.4, seed, 3) * 18);
+    const plot = Math.floor((x + noise1(x * 0.01, seed) * 30) / 70);
+    for (let y = top; y < buf.h; y++) {
+      let c = cols[Math.floor(rand(plot, seed) * cols.length)];
+      if ((y - top) % 4 === 0 && rand(plot, 3) > 0.4) c = mix(c, "#3a4a2a", 0.15);  // furrows
+      buf.px(x, y, c);
+    }
+  }
+  for (let x = rng.range(0, 40); x < buf.w; x += rng.range(50, 110)) {          // hedgerows and lone trees
+    const top = Math.round(base - 6 - fbm(x * 0.006, 0.4, seed, 3) * 18);
+    for (let k = 0; k < rng.range(20, 50); k++) buf.disc(x + k, top - 1 + noise1(k * 0.3, seed) * 1.5, 1.6, mix(pal.leaf[1], hz0, 0.5));
+    if (rng.chance(0.3)) { const hx = x + rng.range(10, 30); buf.rect(hx, top - 5, 7, 4, mix("#b8a888", hz0, 0.4)); for (let i = 0; i < 5; i++) buf.hline(hx - 1 + i * 0.5, hx + 7 - i * 0.5, top - 6 - i, mix("#8a4a3a", hz0, 0.4)); }
+  }
+}
+// ruins: broken towers and arches on the hills, the old kingdom's bones
+function towers(buf, base, seed, col, lit) {
+  const rng = new Rng(seed);
+  for (let x0 = rng.range(20, 120); x0 < buf.w; x0 += rng.range(140, 260)) {
+    const w = rng.int(8, 14), h = rng.range(30, 60), top = base - h;
+    for (let x = 0; x < w; x++) {
+      const broken = top + Math.max(0, (x - w * 0.4)) * rng.range(0.5, 1.4) + noise1(x * 0.7, seed + x0) * 4;
+      for (let y = Math.round(broken); y < base + 10; y++) buf.px(x0 + x, y, x < 2 ? lit : (y - top) % 9 === 0 ? mix(col, "#000000", 0.15) : col);
+    }
+    for (let y = top + 8; y < top + h - 6; y += 12) buf.rect(x0 + Math.round(w / 2) - 1, y, 2, 4, mix(col, "#000000", 0.35));   // window slits
+    if (rng.chance(0.6)) {                                                           // a broken arch beside it
+      const ax = x0 + w + rng.range(8, 20), r = rng.range(7, 12);
+      for (let a = Math.PI; a < Math.PI * (1.4 + rng.range(0, 0.5)); a += 0.03) buf.px(ax + r + Math.cos(a) * r, base - 14 + Math.sin(a) * r, col);
+      buf.rect(ax - 1, base - 14, 3, 18, col);
+    }
+  }
+}
 export function makeBackdrop(data, pal, seed = 7) {
   const biome = data.biome;
   if (biome === "interior") return [];
@@ -65,7 +127,7 @@ export function makeBackdrop(data, pal, seed = 7) {
     const [lw, lh] = layerSize(data, f);
     const b = new ArtBuffer(lw, lh);
     build(b, lw, lh, horizon(data, f, lh));
-    layers.push({ f, canvas: b.toCanvas(), w: lw, h: lh, ...opts });
+    layers.push({ f, canvas: b.toCanvas(), w: lw, h: lh, falls: b.falls || null, ...opts });
   };
   const sky = biome !== "cave";
   if (biome === "cave") {
@@ -79,40 +141,55 @@ export function makeBackdrop(data, pal, seed = 7) {
     return layers;
   }
   // ---- v2: atmospheric layers. Each step toward the viewer: less haze, more contrast, more detail.
+  // Each region has its own profile, so the forest, the village, the ravine, the glade and the ruins read
+  // differently even from a distance: which trees, how dense, what stands in the valley, where water falls.
+  const P = PROFILE[biome] || PROFILE.forest;
   const hz0 = mix(haze, "#e8eee0", 0.25);                 // the bright haze near the horizon
   // 1. far ranges: ridged peaks, sunlit left faces, mist pooling in the valleys between ranges
   add(0.04, (b, lw, lh, hz) => {
-    range(b, hz - 92, 78, 0.0045, seed, mix("#5c7486", hz0, 0.72), mix("#c8d4d4", hz0, 0.55), 0.85, pal.snow);
+    range(b, hz - 92 - P.peaks * 20, 78 + P.peaks * 30, 0.0045, seed, mix(P.rock, hz0, 0.72), mix("#c8d4d4", hz0, 0.55), 0.85, pal.snow);
     mistBand(b, hz - 40, 26, hz0, 0.55, seed);
-    range(b, hz - 52, 60, 0.0075, seed + 5, mix("#4c6878", hz0, 0.58), mix("#a8bcbc", hz0, 0.45), 0.7, pal.snow);
+    range(b, hz - 52, 60, 0.0075, seed + 5, mix(P.rock2, hz0, 0.58), mix("#a8bcbc", hz0, 0.45), 0.7, pal.snow);
+    // waterfalls: pale ribbons dropping from notches in the near range into the valley mist (animated live)
+    b.falls = [];
+    const rng = new Rng(seed + 61);
+    for (const fx of P.falls) {
+      const x = Math.round(fx * lw + rng.range(-20, 20));
+      let top = 0; while (top < lh && !(b.get(x, top) >>> 24)) top++;
+      const y0 = top + 6, y1 = hz - 4, w = rng.int(2, 3);
+      if (y1 - y0 < 14) continue;
+      for (let y = y0; y < y1; y++) for (let k = 0; k < w; k++) b.px(x + k + Math.round(Math.sin(y * 0.08) * 0.6), y, mix("#dfe9ea", hz0, 0.35 + (y - y0) / (y1 - y0) * 0.35));
+      b.falls.push({ x, y0, y1, w });
+    }
     mistBand(b, hz - 8, 30, hz0, 0.6, seed + 1);
   });
-  // 2. the valley: rolling hills furred with tiny crowns, conifer spires poking out
+  // 2. the valley: rolling hills furred with tiny crowns (or the region's own feature in front of them)
   add(0.1, (b, lw, lh, hz) => {
-    hillForest(b, hz - 4, 34, 0.006, seed + 9, mix(pal.leaf[2], hz0, 0.62), mix(pal.leaf[4], hz0, 0.5), mix(pal.leaf[1], hz0, 0.66), 3, 0.5);
-    mistBand(b, hz + 18, 24, hz0, 0.55, seed + 2);
-    hillForest(b, hz + 22, 26, 0.009, seed + 13, mix(pal.leaf[2], hz0, 0.48), mix(pal.leaf[4], hz0, 0.38), mix(pal.leaf[1], hz0, 0.54), 4, 0.35);
-    mistBand(b, hz + 40, 30, hz0, 0.5, seed + 3);
+    if (P.cliffs) cliffWalls(b, hz, seed + 71, mix("#4a5a64", hz0, 0.45), mix("#8a9ca4", hz0, 0.35), mix("#2e3c44", hz0, 0.5));
+    hillForest(b, hz - 4, 34, 0.006, seed + 9, mix(pal.leaf[2], hz0, 0.62), mix(pal.leaf[4], hz0, 0.5), mix(pal.leaf[1], hz0, 0.66), 3, P.pines);
+    mistBand(b, hz + 18, 24, hz0, 0.55 + P.mist * 0.3, seed + 2);
+    if (P.fields) fields(b, hz + 22, seed + 81, pal, hz0);
+    else hillForest(b, hz + 22, 26, 0.009, seed + 13, mix(pal.leaf[2], hz0, 0.48), mix(pal.leaf[4], hz0, 0.38), mix(pal.leaf[1], hz0, 0.54), 4, P.pines * 0.7);
+    if (P.towers) towers(b, hz + 24, seed + 91, mix("#5a5e60", hz0, 0.45), mix("#8e9090", hz0, 0.35));
+    mistBand(b, hz + 40, 30, hz0, 0.5 + P.mist * 0.3, seed + 3);
   });
   // 3. far forest: real (small) trees, trunks readable, crowns simplified by distance
   add(0.2, (b, lw, lh, hz) => {
     const rng = new Rng(seed + 21), gnd = hz + 46;
-    const types = biome === "ravine" ? ["conifer", "conifer", "slender", "spread"] : ["spread", "conifer", "slender", "spread", "vined", "conifer"];
-    for (let x = rng.range(-20, 20); x < lw + 40; x += rng.range(16, 44)) {
-      const t = growTree2({ type: rng.pick(types), h: rng.range(70, 120), seed: rng.int(1, 1e5), pal });
+    for (let x = rng.range(-20, 20); x < lw + 40; x += rng.range(P.farGap[0], P.farGap[1])) {
+      const t = growTree2({ type: rng.pick(P.far), h: rng.range(70, 120), seed: rng.int(1, 1e5), pal });
       const fb = flattenTree(t);
       tintBuf(fb, hz0, 0.5, 0.97);
       b.stamp(fb, Math.round(x - t.ax), Math.round(gnd - t.ay + rng.range(0, 8)));
     }
     groundBand(b, gnd, mix(pal.leaf[1], hz0, 0.5), mix(pal.grass[2], hz0, 0.45), seed);
-    mistBand(b, gnd - 6, 22, hz0, 0.4, seed + 4);
+    mistBand(b, gnd - 6, 22, hz0, 0.4 + P.mist * 0.3, seed + 4);
   });
   // 4. mid forest: big trees close enough to see bark, darker and cooler than the playfield
   add(0.42, (b, lw, lh, hz) => {
     const rng = new Rng(seed + 31), gnd = hz + 74;
-    const types = biome === "village" ? ["spread", "blossom", "slender"] : ["ancient", "spread", "conifer", "vined", "rooted", "slender", "spread", "conifer"];
-    for (let x = rng.range(0, 60); x < lw + 60; x += rng.range(biome === "village" ? 110 : 54, biome === "village" ? 200 : 120)) {
-      const type = rng.pick(types);
+    for (let x = rng.range(0, 60); x < lw + 60; x += rng.range(P.midGap[0], P.midGap[1])) {
+      const type = rng.pick(P.mid);
       // the opening frame of the forest leaves the right side open so the valley can be seen past the path
       if (data.opening && x > data.opening[0] && x < data.opening[1]) continue;
       const t = growTree2({ type, h: type === "ancient" ? rng.range(220, 280) : rng.range(140, 200), seed: rng.int(1, 1e5), pal });

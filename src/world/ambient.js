@@ -2,6 +2,7 @@
 // together, and each lives in a specific place (leaves fall from real crowns, gnats hover in light, birds cross
 // between the mid-forest trees, mist drifts along the far ground).
 import { W, H, rand, clamp, cssA, hex, mix } from "../core/util.js";
+import { gustAt } from "../time/clock.js";
 
 export class Ambient {
   constructor(area) {
@@ -17,7 +18,8 @@ export class Ambient {
     this.t += dt;
     const area = this.area;
     // falling leaves: born inside a crown on screen, flutter down, settle on the ground and fade
-    if (area.trees.length && this.leaves.length < 14 && Math.random() < dt * (0.9 + env.wind * 2)) {
+    const gMid = gustAt(cam.x + W / 2, env);
+    if (area.trees.length && this.leaves.length < 14 + Math.round(gMid * 10) && Math.random() < dt * (0.9 + env.wind * 2 + gMid * 6) * (area.season === "autumn" ? 1.8 : 1)) {
       const vis = area.trees.filter((t) => t.x > cam.x - 60 && t.x < cam.x + W + 60);
       if (vis.length) {
         const t = vis[(Math.random() * vis.length) | 0];
@@ -28,7 +30,7 @@ export class Ambient {
     for (const l of this.leaves) {
       if (l.landed) { l.landed += dt; continue; }
       l.life += dt;
-      l.x += (Math.sin(l.life * 2.1 + l.ph) * 9 + env.wind * 14) * dt;
+      l.x += (Math.sin(l.life * 2.1 + l.ph) * 9 + env.windDir * (env.wind * 14 + gustAt(l.x, env) * 40)) * dt;
       l.y += l.vy * dt * (0.7 + 0.3 * Math.abs(Math.sin(l.life * 2.1 + l.ph)));
       if (this.solid(l.x, l.y + 1)) l.landed = 0.001;
       if (l.life > 30) l.landed = 99;
@@ -54,6 +56,7 @@ export class Ambient {
     for (const b of this.birds) { b.x += b.dir * b.sp * dt; b.ph += dt; }
     this.birds = this.birds.filter((b) => b.x > -20 && b.x < W + 20);
     for (const w of this.wisps) w.x += w.sp * dt;
+    area.atmos?.update(dt, cam, env);
   }
   /** behind the playfield: mist wisps over the far forest, birds crossing between mid trees */
   drawBack(ctx, cam, env) {

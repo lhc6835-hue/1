@@ -11,7 +11,7 @@ export default async function (cv, q) {
   const area = new Area(data, q.get("season") || "summer");
   console.log("env", JSON.stringify({ sun: 0, ...Object.fromEntries(Object.entries(computeEnv({ time: (+q.get("hour") || 9) * 60, weather: "clear" }, 12, data.interior, data.biome)).filter(([k, v]) => typeof v === "number")) }));
   console.log("build ms", area.buildTime.toFixed(0), "sun ms", (area.sunTime || 0).toFixed(0));
-  const state = { time: (+q.get("hour") || 9) * 60, weather: q.get("weather") || "clear" };
+  const state = { time: (+q.get("hour") || 9) * 60, weather: q.get("weather") || "clear", wet: q.has("wet") ? +q.get("wet") : undefined, cover: q.has("cover") ? +q.get("cover") : undefined };
   const env = computeEnv(state, 12, data.interior, data.biome);
   const px = +(q.get("px") || 40) * 8;
   let py = 0; for (let y = 0; y < data.h * 8; y++) { if (data.tiles.at(px, y) === 1 || (data.tiles.at(px, y) >= 2 && data.tiles.at(px, y) <= 7)) { py = y; break; } }

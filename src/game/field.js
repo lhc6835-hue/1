@@ -2,7 +2,7 @@
 // background layer live. Not the full game (no saves, dialogue or UI) — it exists so art can be judged in motion.
 import { W, H } from "../core/util.js";
 import { Area } from "../world/area.js";
-import { computeEnv } from "../time/clock.js";
+import { computeEnv, WeatherState } from "../time/clock.js";
 import { Camera } from "../camera/camera.js";
 import { Player } from "../player/player.js";
 import { MAPS } from "../data/maps/index.js";
@@ -17,7 +17,7 @@ export class Field {
     const data = MAPS[opts.map || "forest_edge"]();
     this.data = data;
     this.area = new Area(data, opts.season || "summer");
-    this.state = { time: (opts.hour ?? 9) * 60, weather: opts.weather || "clear", abilities: {}, flags: { hasSword: true } };
+    this.state = { time: (opts.hour ?? 9) * 60, weather: opts.weather || "clear", wet: opts.wet, cover: opts.cover, abilities: {}, flags: { hasSword: true } };
     this.camera = new Camera();
     this.camera.setBounds(0, 0, this.area.Wpx, this.area.Hpx);
     this.player = new Player(this);
@@ -32,7 +32,10 @@ export class Field {
   update(dt, input) {
     this.t += dt;
     if (this.clockRun) this.state.time = (this.state.time + dt * 4) % 1440;
-    this.env = computeEnv(this.state, this.t, this.data.interior, this.data.biome);
+    const wx = this.wx || (this.wx = new WeatherState(this.state.weather));
+    wx.set(this.state.weather);
+    this.env = computeEnv({ ...this.state, weather: wx.cur, weatherFrom: wx.from, weatherK: wx.k, wet: this.state.wet ?? wx.wet, cover: this.state.cover ?? wx.cover }, this.t, this.data.interior, this.data.biome);
+    wx.update(dt, this.env);
     this.player.update(dt, input, this.area.map, true);
     this.camera.update(dt, this.player);
     this.area.ambient?.update(dt, { x: this.camera.sx, y: this.camera.sy }, this.env);

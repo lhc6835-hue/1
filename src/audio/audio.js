@@ -115,6 +115,8 @@ export class Audio {
     s.buffer = buf; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol;
     s.connect(f); f.connect(g); g.connect(this.sfxBus); s.start(t);
   }
+  /** distant thunder: a low rumble arriving `delay` seconds after the flash (light travels faster than sound) */
+  thunder(delay = 1) { if (!this.ctx || this.muted) return; this.noise(2.6, 0.3, 140, 0.5, delay); this.noise(0.7, 0.2, 380, 0.8, delay); }
   sfx(name) {
     if (!this.ctx) return;
     switch (name) {

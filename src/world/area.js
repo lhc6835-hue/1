@@ -3,7 +3,7 @@
 
 import { W, H, TILE, Rng, rand, noise1, noise2, clamp, mix, shade, hex, css, cssA, makeCanvas, lerp } from "../core/util.js";
 import { ArtBuffer, lightSprite } from "../engine/art.js";
-import { seasonPal } from "../art/palette.js";
+import { seasonPal, biomePal } from "../art/palette.js";
 import { renderTerrain, CHUNK } from "../art/terrain.js";
 import { makeBackdrop, makeClouds } from "../art/backdrop.js";
 import { growTree, growGiant, growBush, growFern, growRock, growLog, growStump, growMushrooms, grassTuft, flowerPatch } from "../art/flora.js";
@@ -11,6 +11,8 @@ import { building, smallProp } from "../art/props.js";
 import { growTree2, growBough } from "../art/trees.js";
 import { grassClump, fernPlant, flowerPlant, FLOWER_KINDS, mushroomCluster, litter, shrub } from "../art/groundcover.js";
 import { buildSunlight, Motes } from "./sunlight.js";
+import { Atmosphere, tintCrop } from "./atmosphere.js";
+import { gustAt } from "../time/clock.js";
 import { Ambient } from "./ambient.js";
 import { T } from "./tiles.js";
 import { M } from "./builder.js";
@@ -22,7 +24,7 @@ export class Area {
     this.data = data;
     this.map = data.tiles;
     this.season = season;
-    this.pal = seasonPal(season);
+    this.pal = biomePal(seasonPal(season), data.biome);
     this.Wpx = data.w * TILE; this.Hpx = data.h * TILE;
     const t0 = performance.now();
     this.terrain = renderTerrain(data, this.pal);
@@ -34,7 +36,7 @@ export class Area {
     this.makeFront();
     this.makeRays();
     this.sun = null;
-    if (!data.interior && data.biome !== "cave") { const t1 = performance.now(); this.sun = buildSunlight(this); this.motes = new Motes(this.sun); this.ambient = new Ambient(this); this.sunTime = performance.now() - t1; }
+    if (!data.interior && data.biome !== "cave") { const t1 = performance.now(); this.sun = buildSunlight(this); this.motes = new Motes(this.sun); this.ambient = new Ambient(this); this.atmos = new Atmosphere(this); this.sunTime = performance.now() - t1; }
     this.autoDecorate();
     this.buildTime = performance.now() - t0;
   }
@@ -75,8 +77,16 @@ export class Area {
       stamp(back, r, p.x, p.y + (p.sink || 0), p.flip);
       this.collectLights(p, r);
     }
+    this.bushes = [];
     for (const p of d.props) {
       if (["vine", "memorybridge", "thorns", "waterfall", "glowcrystal", "fireflyjar"].includes(p.kind)) { this.anim.push(p); continue; }
+      if ((p.kind === "bush" || p.kind === "berrybush") && p.layer !== "back") {
+        // bushes stay alive: drawn every frame so their tops can sway and part when someone pushes through
+        const r = this.sprite(p);
+        this.bushes.push({ x: p.x, y: p.y + (p.sink || 0), ax: r.ax, ay: r.ay, w: r.buf.w, h: r.buf.h, img: r.buf.toCanvas(), flip: !!p.flip, ph: rand(p.x, 9) * 6.28 });
+        this.collectLights(p, r);
+        continue;
+      }
       const r = this.sprite(p);
       stamp(p.layer === "back" ? back : mid, r, p.x, p.y + (p.sink || 0), p.flip);
       this.collectLights(p, r);
@@ -153,22 +163,33 @@ export class Area {
     this.trees.push({ x: p.x, y: p.y + (p.sink || 0), ax: t.ax, ay: t.ay, w: t.w, h: t.h, back: toC(t.back), wood: toC(t.wood), front: toC(t.front), mask: t.mask, ph: rand(s, 5) * 6.28, flip: !!p.flip, type });
   }
   /** a crown drawn in 3px strips, each nudged by the wind: the top moves most, the trunk not at all */
-  drawSway(ctx, img, t, sx, sy, time, wind) {
+  drawSway(ctx, img, t, sx, sy, time, wind, env) {
+    // the crown leans downwind and rocks; a passing gust (read at this tree's x) bends it further, so gusts roll
+    // through the forest tree by tree. The trunk never moves; the top moves most.
     const amp = 0.6 + wind * 1.6, top = t.ay;
+    const g = env ? gustAt(t.x, env) : 0, dir = env?.windDir ?? 1;
+    const lean = dir * (wind * 0.8 + g * 3.2);
     for (let y = 0; y < t.h; y += 3) {
       const k = Math.max(0, (top - y) / top) ** 1.4;
-      const off = Math.round((Math.sin(time * 1.1 + t.ph + y * 0.018) + 0.5 * Math.sin(time * 2.3 + t.ph * 2 + y * 0.05)) * amp * k);
+      const off = Math.round(((Math.sin(time * 1.1 + t.ph + y * 0.018) + 0.5 * Math.sin(time * 2.3 + t.ph * 2 + y * 0.05)) * amp * (1 + g * 0.6) + lean) * k);
       ctx.drawImage(img, 0, y, t.w, 3, sx + off, sy + y, t.w, 3);
     }
   }
   drawTrees(ctx, cam, env) {
-    const time = env?.t || 0, wind = env?.wind ?? 0.3;
+    const time = env?.t || 0, wind = env?.wind ?? 0.3, snow = env?.cover > 0.02 && this.atmos;
     for (const t of this.trees) {
       const sx = Math.round(t.x - t.ax - cam.x), sy = Math.round(t.y - t.ay - cam.y);
       if (sx > W || sx + t.w < 0) continue;
-      this.drawSway(ctx, t.back, t, sx, sy, time * 0.9, wind);
+      this.drawSway(ctx, t.back, t, sx, sy, time * 0.9, wind, env);
       ctx.drawImage(t.wood, sx, sy);
-      this.drawSway(ctx, t.front, t, sx, sy, time, wind);
+      this.drawSway(ctx, t.front, t, sx, sy, time, wind, env);
+      if (snow) {
+        const c = this.atmos.treeSnow(t);
+        ctx.save(); ctx.globalAlpha = clamp(env.cover * 1.6);
+        ctx.drawImage(c.wood, sx, sy);
+        this.drawSway(ctx, c.leaf, t, sx, sy, time, wind, env);
+        ctx.restore();
+      }
     }
   }
   collectLights(p, r) {
@@ -345,19 +366,8 @@ export class Area {
     ctx.globalAlpha = 1;
   }
   drawBackdrop(ctx, cam, env) {
-    for (const L of this.backdrop) {
-      const x = Math.round(cam.x * L.f), y = Math.round(cam.y * L.f);
-      ctx.drawImage(L.canvas, -x, -y);
-      // fog band after each layer, thicker in the morning and in fog
-      const fogA = env.fog * (L.f < 0.5 ? 0.35 : 0.22) + (this.data.biome === "cave" ? 0.08 : 0.06);
-      if (fogA > 0.01) {
-        ctx.fillStyle = cssA(hex(env.fogColor), fogA);
-        const gy = Math.round(L.h - H * 0.25 - y - 40);
-        ctx.fillRect(0, gy, W, H - gy);
-        ctx.fillStyle = cssA(hex(env.fogColor), fogA * 0.5);
-        ctx.fillRect(0, gy - 20, W, 20);
-      }
-    }
+    if (this.atmos) { this.backdrop.forEach((L, i) => this.atmos.drawLayer(ctx, L, i, this.backdrop.length, cam, env)); return; }
+    for (const L of this.backdrop) ctx.drawImage(L.canvas, -Math.round(cam.x * L.f), -Math.round(cam.y * L.f));
   }
   chunkRange(cam) { return [Math.max(0, Math.floor(cam.x / CHUNK)), Math.min(this.terrain.chunks.length - 1, Math.floor((cam.x + W) / CHUNK))]; }
   drawWorldBack(ctx, cam, env) {
@@ -366,29 +376,33 @@ export class Area {
     this.drawTrees(ctx, cam, env);
     for (let i = a; i <= b; i++) ctx.drawImage(this.backChunks[i], i * CHUNK - cam.x, -cam.y);
   }
-  /** canopy light: ground shade/warmth (behind actors) */
+  /** canopy light: ground shade/warmth (behind actors), coloured by the sun (gold at noon, amber/rose when low)
+   *  and at night by the moon, so the same canopy gaps glow cold and faint */
   drawSunGround(ctx, cam, env) {
     if (!this.sun) return;
-    const k = clamp(env.sun * (1 - env.cloud * 0.7), 0, 1);
-    if (k < 0.05) return;
-    ctx.save(); ctx.globalAlpha = k; ctx.globalCompositeOperation = "source-atop";
-    ctx.drawImage(this.sun.ground, -Math.round(cam.x), -Math.round(cam.y));
+    const k = clamp(env.sun * (1 - env.cloud * 0.7), 0, 1), km = env.moon * 0.55 * (1 - env.cloud);
+    ctx.save(); ctx.globalCompositeOperation = "source-atop";
+    if (k >= 0.05) { ctx.globalAlpha = k; ctx.drawImage(tintCrop(this.sun.ground, cam.x, cam.y, mix(env.rayColor, "#ffffff", 0.35)), 0, 0); }
+    if (km >= 0.05) { ctx.globalAlpha = km; ctx.drawImage(tintCrop(this.sun.ground, cam.x, cam.y, "#7a90c8"), 0, 0); }
     ctx.restore();
   }
   /** canopy light: shafts and motes (in front of actors, additive) */
   drawSunAir(ctx, cam, env, dt = 1 / 60) {
     if (!this.sun) return;
     const k = clamp(env.sun * (1 - env.cloud * 0.8), 0, 1) * (0.75 + env.fog * 0.8);
-    if (k < 0.03) return;
+    const km = env.moon * 0.3 * (0.6 + env.fog);
+    if (k < 0.03 && km < 0.03) return;
     ctx.save(); ctx.globalCompositeOperation = "lighter";
     // the light breathes: two copies a pixel apart, fading against each other as leaves shift
     const b = 0.5 + 0.5 * Math.sin(env.t * 0.45);
-    ctx.globalAlpha = Math.min(1, k * (0.6 + 0.4 * b));
-    ctx.drawImage(this.sun.shaft, -Math.round(cam.x), -Math.round(cam.y));
-    ctx.globalAlpha = Math.min(1, k * 0.4 * (1 - b));
-    ctx.drawImage(this.sun.shaft, -Math.round(cam.x) + 1, -Math.round(cam.y));
+    const shaft = tintCrop(this.sun.shaft, cam.x, cam.y, k >= km ? mix(env.rayColor, "#ffffff", 0.25) : "#8aa4e0");
+    const kk = Math.max(k, km);
+    ctx.globalAlpha = Math.min(1, kk * (0.6 + 0.4 * b));
+    ctx.drawImage(shaft, 0, 0);
+    ctx.globalAlpha = Math.min(1, kk * 0.4 * (1 - b));
+    ctx.drawImage(shaft, 1, 0);
     ctx.restore();
-    this.motes.draw(ctx, cam, env, dt);
+    if (k >= 0.03) this.motes.draw(ctx, cam, env, dt);
   }
   drawRays(ctx, cam, env) {
     if (this.sun) return;
@@ -543,6 +557,23 @@ export class Area {
       }
     }
   }
+  /** bushes: 2px strips that rock slower than grass, lean with gusts, and part around anyone walking through */
+  drawBushes(ctx, cam, env, actors = []) {
+    if (!this.bushes?.length) return;
+    const t = env.t;
+    for (const b of this.bushes) {
+      const sx = Math.round(b.x - b.ax - cam.x), sy = Math.round(b.y - b.ay - cam.y);
+      if (sx > W || sx + b.w < 0) continue;
+      const g = gustAt(b.x, env);
+      let push = 0;
+      for (const a of actors) { const dx = a.x - b.x; if (Math.abs(dx) < b.w * 0.6 && Math.abs(a.y - b.y) < 10) push = dx < 0 ? 1.5 : -1.5; }
+      for (let y = 0; y < b.h; y += 2) {
+        const k = Math.max(0, 1 - y / b.ay) ** 1.2;
+        const off = Math.round((Math.sin(t * 0.8 + b.ph + y * 0.07) * (0.5 + env.wind * 0.7) + env.windDir * g * 2 + push) * k);
+        ctx.drawImage(b.img, 0, y, b.w, 2, sx + off, sy + y, b.w, 2);
+      }
+    }
+  }
   drawTufts(ctx, cam, env, actors, layer = "front") {
     if (!this.tufts.length) return;
     const t = env.t, wind = env.wind;
@@ -555,6 +586,9 @@ export class Area {
         // each kind has its own rhythm: grass flickers, flowers nod, ferns heave slowly
         const sp = g.kind === "fern" ? 0.6 : g.kind === "plant" ? 0.9 : 1.3;
         f = 1 + Math.round(Math.sin(t * (sp + wind * 0.8) + g.x * 0.05 + g.ph) * Math.min(1, 0.35 + wind * 0.8));
+        // a gust passing over lays the plant down downwind (ferns are stiffer and need a stronger one)
+        const gu = gustAt(g.x, env);
+        if (gu > (g.kind === "fern" ? 0.55 : 0.3) && Math.sin(t * 7 + g.ph * 3) > -0.6) f = env.windDir > 0 ? 2 : 0;
         for (const a of actors) if (Math.abs(a.x - g.x) < (g.kind === "fern" ? 12 : 6) && Math.abs(a.y - g.y) < 8) f = a.x < g.x ? 2 : 0;
         f = clamp(f, 0, 2);
       }
