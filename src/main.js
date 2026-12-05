@@ -6,6 +6,7 @@ import { Audio } from "./audio/audio.js";
 import { Field } from "./game/field.js";
 import { Game } from "./game/game.js";
 import { loadFonts } from "./ui/text.js";
+import { mountTouch, fullscreenOnStart, isTouch } from "./ui/touch.js";
 
 const q = new URLSearchParams(location.search);
 const cv = document.getElementById("game");
@@ -24,6 +25,7 @@ if (preview) {
   const wake = () => audio.unlock();
   addEventListener("keydown", wake); addEventListener("pointerdown", wake);
   cv.addEventListener("pointerdown", () => { cv.focus?.(); window.focus(); });
+  if (!q.has("manual")) { mountTouch(input); fullscreenOnStart(); }
   app = new Game(input, { audio, skipTitle: q.has("skiptitle") });
   window.__game = app;
 }
@@ -31,13 +33,14 @@ window.__field = app;
 document.getElementById("loading")?.remove();
 const areaOf = () => app.area?.map ? app.area : app.cur;
 
-// whole-pixel scale when the window allows it; a fractional shrink on screens narrower than 480px
+// whole-pixel scale in a desktop window; fullscreen and phones fill the screen (fractional scale is fine there)
 function fit() {
   const hint = document.getElementById("hint")?.offsetHeight || 0;
-  const r = Math.min(innerWidth / W, (innerHeight - hint) / H), z = r >= 1 ? Math.floor(r) : r;
+  const fill = !!document.fullscreenElement || isTouch();
+  const r = Math.min(innerWidth / W, (innerHeight - hint) / H), z = fill || r < 1 ? r : Math.floor(r);
   cv.style.width = W * z + "px"; cv.style.height = H * z + "px";
 }
-addEventListener("resize", fit); fit();
+addEventListener("resize", fit); document.addEventListener("fullscreenchange", () => setTimeout(fit, 50)); fit();
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
