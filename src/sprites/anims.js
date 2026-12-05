@@ -130,9 +130,9 @@ const air = (D, P, kneeN, kneeF, reachN = 0, reachF = 0) => {
   return P;
 };
 function prejump(D, t) { const P = basePose(D); const k = ease.out(t); P.hip = H(D, 3.2 * k, 0.5 * k); P.lean = 0.05 + 0.3 * k; P.armN = [-0.4 - 0.5 * k, -0.4]; P.armF = [-0.5 - 0.5 * k, -0.4]; P.head = { tilt: 0.1 * k }; P.footN = [1.8, 0, 0]; P.footF = [-1.6, 0, 0.3 * k]; return P; }
-function rise(D, t) { const P = basePose(D); P.hip = H(D, -1.2); P.lean = 0.12; air(D, P, 4.5 + Math.sin(t * TAU) * 0.3, 1.2, 1.2, -1.5); P.armN = [1.3, -0.5]; P.armF = [-0.6, -0.3]; P.head = { tilt: -0.12 }; P.wing = 0.1; return P; }
-function apex(D, t) { const P = basePose(D); P.hip = H(D, -1); P.lean = 0.08; air(D, P, 5.5, 4, 1.4, -0.6); P.armN = [0.9, -0.9]; P.armF = [0.2, -0.8]; P.head = { tilt: 0.02 }; P.wing = 0.6; return P; }
-function fall(D, t) { const s = Math.sin(t * TAU); const P = basePose(D); P.hip = H(D, -0.8); P.lean = 0.02; air(D, P, 2.2 + s * 0.6, 3.6 - s * 0.6, 1.2, -1); P.armN = [1.4 + s * 0.12, -0.7]; P.armF = [1.0 - s * 0.12, -0.6]; P.head = { tilt: 0.1 }; P.wing = 0.85 + 0.15 * s; return P; }
+function rise(D, t) { const P = basePose(D); P.hip = H(D, -1.2); P.lean = 0.12; air(D, P, 4.5 + Math.sin(t * TAU) * 0.3, 1.2, 1.2, -1.5); P.armN = [1.75, -0.25]; P.armF = [-0.8, -0.6]; P.head = { tilt: -0.12 }; P.wing = 0.1; return P; }
+function apex(D, t) { const P = basePose(D); P.hip = H(D, -1); P.lean = 0.08; air(D, P, 5.5, 4, 1.4, -0.6); P.armN = [1.9, -0.3]; P.armF = [-1.1, -0.4]; P.head = { tilt: 0.02 }; P.wing = 0.6; return P; }
+function fall(D, t) { const s = Math.sin(t * TAU); const P = basePose(D); P.hip = H(D, -0.8); P.lean = 0.02; air(D, P, 2.2 + s * 0.6, 3.6 - s * 0.6, 1.2, -1); P.armN = [2.05 + s * 0.12, -0.05]; P.armF = [-2.0 - s * 0.12, -0.25]; P.head = { tilt: 0.1 }; P.wing = 0.85 + 0.15 * s; return P; }
 function land(D, t) { const P = basePose(D); const k = t < 0.25 ? ease.out(t / 0.25) : 1 - ease.io((t - 0.25) / 0.75); P.hip = H(D, 3.6 * k, 0.4 * k); P.lean = 0.05 + 0.32 * k; P.footN = [2, 0, 0]; P.footF = [-1.8, 0, 0]; P.armN = [0.6 * k, -0.6 * k]; P.armF = [0.4 * k, -0.4 * k]; P.head = { tilt: 0.12 * k }; return P; }
 function glide(D, t) { const s = Math.sin(t * TAU); const P = basePose(D); P.hip = H(D, -0.6); P.lean = 0.22; air(D, P, 1.2, 1.8, 0.2, -1.4); P.armN = [2.2 + s * 0.05, -0.3]; P.armF = [2.0 - s * 0.05, -0.3]; P.head = { tilt: -0.05 }; P.wing = 0.9; return P; }
 

@@ -7,8 +7,11 @@ export function glade() {
   const b = new MapBuilder("glade", 132, 46, { name: "기억의 빈터", biome: "glade", music: "forest_glade", ambience: ["forest_wind"] });
   b.profile([[0, 34], [20, 34], [24, 32], [36, 32], [37, 42], [49, 42], [50, 32], [58, 32], [62, 30], [80, 30], [84, 32], [132, 32]], M.SOIL);
   // the still pool in the hollow (crossed on memory bridges, or by swimming)
-  b.water(37, 38, 48, 41, "pond");
+  b.water(37, 38, 49, 41, "pond");
   b.memory(38, 41, 32).memory(44, 47, 32);
+  // steps cut into both banks so a swimmer can climb back out (the banks stand 6 tiles above the water)
+  b.carve(35, 32, 36, 36).rect(35, 35, 35, 36, T.SOLID, M.MOSSSTONE).rect(36, 37, 36, 37, T.SOLID, M.MOSSSTONE);
+  b.carve(50, 32, 51, 36).rect(51, 35, 51, 36, T.SOLID, M.MOSSSTONE).rect(50, 37, 50, 37, T.SOLID, M.MOSSSTONE);
   b.data.back.push({ kind: "giant", x: 70 * 8, y: 30 * 8, seed: 77, w: 60, h: 30 * 8 + 40 });
   b.echo("heart", 71, { text: "echo.heart", main: true, final: true });
   b.landmark("heart", 71, "기억의 심장");
