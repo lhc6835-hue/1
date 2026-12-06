@@ -10,21 +10,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from zombies import PAL, font
 from anim import find_legs, breathe, step, flash, shift_up, copy
 
-def mirror(half, W):
-    """왼쪽 절반(오른쪽 끝이 중심축)을 거울 복사해요."""
-    out = []
-    for r in half.strip('\n').split('\n'):
-        r = r.rjust(W // 2, '.')
-        out.append(r + r[::-1])
-    return out
-
-def stamp(rows, blocks):
-    g = [list(r) for r in rows]
-    for y, x, s in blocks:
-        for i, c in enumerate(s):
-            if c != '.': g[y][x + i] = c
-    return [''.join(r) for r in g]
-
 # 1 견습 강령술사: 갈색 천 후드, 작은 해골이 달린 나무 지팡이
 S1 = """
 ................
@@ -87,50 +72,33 @@ S4 = """
 ................
 .....ssssss.....
 """
-# 5 리치 왕 (보스): 왼쪽 절반만 그리고 거울 복사, 지팡이와 영혼불은 따로 얹어요
-S5_HALF = """
-.............
-.........Y...
-.........Y..Y
-..........YYY
-.........YYRY
-........EEWWW
-.......EEpWWW
-.......EpWKLW
-.......EpWKKW
-.......EpwWWW
-.......EEwKWK
-........EpwwW
-.....WWwEEppp
-....WWwWEpppp
-....wWWEEpppG
-.....EEEppppL
-.....EpEppppp
-.....EpEppEpp
-.....WWEppEpp
-.....wWEppEpp
-......EEppEpp
-.....EEpppEpp
-....EEppppEpp
-....E.Ep.EE.p
-.............
-.......ssssss
-.........ssss
+# 5 리치 왕: 몸은 1~4단계와 같은 치비 틀(후드 6, 얼굴 4, 몸통 8). 왕관·해골 견갑·넓은 망토·큰 지팡이로 격을 올려요
+S5 = """
+..L.L....YY.........
+.LGLGL.Y.YY.Y.......
+.w.L.w.YYRRYY...L...
+..WWW...EppE........
+..LWL..EppppE..G....
+..wWw..ELWWLE.......
+...K...EWKKWE...G...
+...K.WWEwWWwEWW.L...
+...WEEEppGGppEEEW...
+...K.EEEppppEEE.....
+...K.EpEpEEpEpE..L..
+...K.EpEppppEpE.....
+...K.EpEpEEpEpE.....
+...K.E.EppppE.E.....
+...K...E.pp.E.......
+....................
+......ssssssss......
 """
-W5 = 26
-S5 = stamp(mirror(S5_HALF, W5), [
-    (y, 5, 'K') for y in range(5, 23) if y not in (18, 19)] + [
-    (-0 + 0, 3, '.LGL.'),
-    (1, 3, 'LGXGL'), (2, 3, 'WWWWW'), (3, 3, 'WLWLW'), (4, 3, 'wWKWw'), (5, 4, 'w.w'),
-    (6, 20, '....L'), (3, 21, 'G'), (12, 23, 'L'), (16, 22, 'G'), (20, 23, 'L'), (9, 1, 'G'), (14, 0, 'L'),
-])
 
 STAGES = [
     ('apprentice', '견습 강령술사', 1, S1, 'walk', '해골 지팡이를 막 손에 쥔 견습생. 약한 해골 하나를 불러내요'),
     ('necromancer', '강령술사', 2, S2, 'walk', '영혼석의 힘을 깨운 강령술사. 해골 둘을 부리고 영혼탄을 쏴요'),
     ('death_lord', '망령 군주', 3, S3, 'walk', '창백해진 얼굴의 군주. 망령이 주위를 맴돌며 적을 갉아먹어요'),
     ('lich', '리치', 4, S4, 'float', '육신을 버린 리치. 떠다니며 죽음의 파동을 일으켜요'),
-    ('lich_king', '리치 왕', 5, S5, 'float', '죽음을 다스리는 왕. 언데드 군단을 한꺼번에 일으켜요 (보스 크기)'),
+    ('lich_king', '리치 왕', 5, S5, 'float', '죽음을 다스리는 왕. 언데드 군단을 한꺼번에 일으켜요'),
 ]
 
 def to_grid(rows):

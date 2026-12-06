@@ -2,13 +2,13 @@
  "id": "lich_king",
  "name": "리치 왕",
  "stage": 5,
- "frameWidth": 26,
- "frameHeight": 28,
+ "frameWidth": 20,
+ "frameHeight": 18,
  "frames": 5,
  "kind": "float",
  "anchor": {
   "x": 0.5,
-  "y": 0.9464
+  "y": 0.9167
  },
  "animations": {
   "idle": {
