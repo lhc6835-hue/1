@@ -1,0 +1,51 @@
+{
+  "id": "jiangshi",
+  "no": 71,
+  "name": "강시",
+  "category": "역사·판타지",
+  "size": "normal",
+  "description": "관모와 부적, 두 팔을 앞으로 뻗은 강시",
+  "frameWidth": 16,
+  "frameHeight": 13,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 11
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

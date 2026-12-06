@@ -1,0 +1,51 @@
+{
+  "id": "exploder",
+  "no": 86,
+  "name": "자폭 좀비",
+  "category": "변이체",
+  "size": "large",
+  "description": "몸속 가스가 빛나는, 터지기 직전의 좀비",
+  "frameWidth": 16,
+  "frameHeight": 13,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 11
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        520,
+        520
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        160,
+        160,
+        160,
+        160
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

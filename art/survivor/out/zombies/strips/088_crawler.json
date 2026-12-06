@@ -1,0 +1,47 @@
+{
+  "id": "crawler",
+  "no": 88,
+  "name": "기어다니는 좀비",
+  "category": "변이체",
+  "size": "normal",
+  "description": "하반신을 잃고 바닥을 기는 좀비",
+  "frameWidth": 16,
+  "frameHeight": 9,
+  "frameCount": 3,
+  "anchor": {
+    "x": 8.0,
+    "y": 7
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        500,
+        500
+      ]
+    },
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        260,
+        260
+      ]
+    },
+    "hit": {
+      "frames": [
+        2,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

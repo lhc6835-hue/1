@@ -1,0 +1,47 @@
+{
+  "id": "crow",
+  "no": 100,
+  "name": "좀비 까마귀",
+  "category": "동물",
+  "size": "small",
+  "description": "하늘에서 덮치는 좀비 까마귀",
+  "frameWidth": 16,
+  "frameHeight": 11,
+  "frameCount": 3,
+  "anchor": {
+    "x": 8.0,
+    "y": 9
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        160,
+        160
+      ]
+    },
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        110,
+        110
+      ]
+    },
+    "hit": {
+      "frames": [
+        2,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

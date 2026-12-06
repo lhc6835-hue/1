@@ -1,0 +1,47 @@
+{
+  "id": "head",
+  "no": 97,
+  "name": "굴러다니는 머리",
+  "category": "변이체",
+  "size": "small",
+  "description": "몸을 잃고 튀어 다니는 머리",
+  "frameWidth": 16,
+  "frameHeight": 10,
+  "frameCount": 3,
+  "anchor": {
+    "x": 8.0,
+    "y": 8
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        380,
+        380
+      ]
+    },
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        140,
+        140
+      ]
+    },
+    "hit": {
+      "frames": [
+        2,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

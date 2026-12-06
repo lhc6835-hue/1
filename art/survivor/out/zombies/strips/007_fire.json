@@ -1,0 +1,51 @@
+{
+  "id": "fire",
+  "no": 7,
+  "name": "불 좀비",
+  "category": "원소",
+  "size": "normal",
+  "description": "몸이 타오르는 좀비. 머리 위로 불길이 솟아요",
+  "frameWidth": 16,
+  "frameHeight": 14,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 12
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

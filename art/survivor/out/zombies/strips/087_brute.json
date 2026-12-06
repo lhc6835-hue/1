@@ -1,0 +1,51 @@
+{
+  "id": "brute",
+  "no": 87,
+  "name": "거인 좀비",
+  "category": "변이체",
+  "size": "large",
+  "description": "두 배 덩치의 괴력 좀비",
+  "frameWidth": 20,
+  "frameHeight": 16,
+  "frameCount": 5,
+  "anchor": {
+    "x": 10.0,
+    "y": 14
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        520,
+        520
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        160,
+        160,
+        160,
+        160
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "astronaut",
+  "no": 62,
+  "name": "우주비행사 좀비",
+  "category": "직업",
+  "size": "normal",
+  "description": "우주복 헬멧 속에서 썩어가는 좀비",
+  "frameWidth": 16,
+  "frameHeight": 12,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 10
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

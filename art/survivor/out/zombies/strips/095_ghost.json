@@ -1,0 +1,55 @@
+{
+  "id": "ghost",
+  "no": 95,
+  "name": "유령 좀비",
+  "category": "변이체",
+  "size": "normal",
+  "description": "다리 대신 꼬리처럼 흐려지는 떠다니는 좀비",
+  "frameWidth": 16,
+  "frameHeight": 14,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 12
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "ms": [
+        200,
+        200,
+        200,
+        200
+      ]
+    },
+    "walk": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "ms": [
+        140,
+        140,
+        140,
+        140
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}
