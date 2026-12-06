@@ -1,0 +1,46 @@
+{
+ "id": "frost_wolf",
+ "name": "서리 늑대",
+ "boss": "얼음 골렘",
+ "boss_id": "ice_golem",
+ "frameWidth": 16,
+ "frameHeight": 12,
+ "frames": 4,
+ "kind": "quad",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.875
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    2
+   ],
+   "durations": [
+    400,
+    400
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    110,
+    110
+   ]
+  },
+  "hit": {
+   "frames": [
+    3,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

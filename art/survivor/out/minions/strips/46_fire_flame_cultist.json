@@ -1,0 +1,50 @@
+{
+ "id": "flame_cultist",
+ "name": "화염 숭배자",
+ "boss": "화염 마신",
+ "boss_id": "fire_demon",
+ "frameWidth": 16,
+ "frameHeight": 14,
+ "frames": 5,
+ "kind": "walk",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.8929
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    420,
+    420
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    120,
+    120,
+    120,
+    120
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

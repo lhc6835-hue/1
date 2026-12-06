@@ -1,0 +1,46 @@
+{
+ "id": "obsidian_spider",
+ "name": "흑요석 거미",
+ "boss": "용암 바위 골렘",
+ "boss_id": "rock_golem",
+ "frameWidth": 16,
+ "frameHeight": 11,
+ "frames": 4,
+ "kind": "crawl",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.8636
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    2
+   ],
+   "durations": [
+    400,
+    400
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    200,
+    200
+   ]
+  },
+  "hit": {
+   "frames": [
+    3,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

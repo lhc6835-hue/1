@@ -1,0 +1,46 @@
+{
+ "id": "manyeye_slime",
+ "name": "다안 슬라임",
+ "boss": "심연의 눈알 괴수",
+ "boss_id": "abyss_spawn",
+ "frameWidth": 16,
+ "frameHeight": 12,
+ "frames": 3,
+ "kind": "hop",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.875
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    380,
+    380
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    140,
+    140
+   ]
+  },
+  "hit": {
+   "frames": [
+    2,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

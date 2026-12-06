@@ -1,0 +1,46 @@
+{
+ "id": "fireball",
+ "name": "불덩이",
+ "boss": "화염 마신",
+ "boss_id": "fire_demon",
+ "frameWidth": 16,
+ "frameHeight": 12,
+ "frames": 3,
+ "kind": "hop",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.875
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    380,
+    380
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    140,
+    140
+   ]
+  },
+  "hit": {
+   "frames": [
+    2,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

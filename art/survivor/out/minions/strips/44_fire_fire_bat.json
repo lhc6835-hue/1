@@ -1,0 +1,46 @@
+{
+ "id": "fire_bat",
+ "name": "화염 박쥐",
+ "boss": "화염 마신",
+ "boss_id": "fire_demon",
+ "frameWidth": 16,
+ "frameHeight": 12,
+ "frames": 3,
+ "kind": "fly",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.875
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    160,
+    160
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    110,
+    110
+   ]
+  },
+  "hit": {
+   "frames": [
+    2,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

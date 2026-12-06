@@ -1,0 +1,50 @@
+{
+ "id": "frost_shard",
+ "name": "서리 조각병",
+ "boss": "얼음 골렘",
+ "boss_id": "ice_golem",
+ "frameWidth": 16,
+ "frameHeight": 12,
+ "frames": 5,
+ "kind": "walk",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.875
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    420,
+    420
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    120,
+    120,
+    120,
+    120
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

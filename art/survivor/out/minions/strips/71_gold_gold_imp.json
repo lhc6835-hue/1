@@ -1,0 +1,50 @@
+{
+ "id": "gold_imp",
+ "name": "황금 임프",
+ "boss": "황금 마왕",
+ "boss_id": "gold_demon",
+ "frameWidth": 16,
+ "frameHeight": 11,
+ "frames": 5,
+ "kind": "walk",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.8636
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    420,
+    420
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    120,
+    120,
+    120,
+    120
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

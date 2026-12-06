@@ -1,0 +1,46 @@
+{
+ "id": "tentacle_spider",
+ "name": "촉수 거미",
+ "boss": "심연의 눈알 괴수",
+ "boss_id": "abyss_spawn",
+ "frameWidth": 16,
+ "frameHeight": 11,
+ "frames": 4,
+ "kind": "crawl",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.8636
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    2
+   ],
+   "durations": [
+    400,
+    400
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    200,
+    200
+   ]
+  },
+  "hit": {
+   "frames": [
+    3,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

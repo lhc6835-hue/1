@@ -1,0 +1,50 @@
+{
+ "id": "shield_bot",
+ "name": "방패 로봇",
+ "boss": "청색 강철 거신",
+ "boss_id": "aqua_mech",
+ "frameWidth": 16,
+ "frameHeight": 11,
+ "frames": 5,
+ "kind": "walk",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.8636
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    420,
+    420
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    120,
+    120,
+    120,
+    120
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

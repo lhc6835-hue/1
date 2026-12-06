@@ -1,0 +1,46 @@
+{
+ "id": "cursed_sword",
+ "name": "저주받은 검",
+ "boss": "암흑 기사",
+ "boss_id": "dark_knight",
+ "frameWidth": 16,
+ "frameHeight": 15,
+ "frames": 3,
+ "kind": "float",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    300,
+    300
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    180,
+    180
+   ]
+  },
+  "hit": {
+   "frames": [
+    2,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

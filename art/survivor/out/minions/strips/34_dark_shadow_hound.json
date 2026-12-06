@@ -1,0 +1,46 @@
+{
+ "id": "shadow_hound",
+ "name": "그림자 사냥개",
+ "boss": "암흑 기사",
+ "boss_id": "dark_knight",
+ "frameWidth": 16,
+ "frameHeight": 12,
+ "frames": 4,
+ "kind": "quad",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.875
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    2
+   ],
+   "durations": [
+    400,
+    400
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    110,
+    110
+   ]
+  },
+  "hit": {
+   "frames": [
+    3,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

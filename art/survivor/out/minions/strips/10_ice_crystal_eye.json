@@ -1,0 +1,46 @@
+{
+ "id": "crystal_eye",
+ "name": "수정 감시자",
+ "boss": "얼음 골렘",
+ "boss_id": "ice_golem",
+ "frameWidth": 16,
+ "frameHeight": 13,
+ "frames": 3,
+ "kind": "float",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.8846
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    300,
+    300
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    180,
+    180
+   ]
+  },
+  "hit": {
+   "frames": [
+    2,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "id": "repair_drone",
+ "name": "수리 드론",
+ "boss": "청색 강철 거신",
+ "boss_id": "aqua_mech",
+ "frameWidth": 16,
+ "frameHeight": 11,
+ "frames": 3,
+ "kind": "fly",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.8636
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    160,
+    160
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    110,
+    110
+   ]
+  },
+  "hit": {
+   "frames": [
+    2,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

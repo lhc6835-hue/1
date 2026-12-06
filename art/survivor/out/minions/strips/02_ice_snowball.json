@@ -1,0 +1,46 @@
+{
+ "id": "snowball",
+ "name": "눈덩이 꼬마",
+ "boss": "얼음 골렘",
+ "boss_id": "ice_golem",
+ "frameWidth": 16,
+ "frameHeight": 12,
+ "frames": 3,
+ "kind": "hop",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.875
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    380,
+    380
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    140,
+    140
+   ]
+  },
+  "hit": {
+   "frames": [
+    2,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}
