@@ -1,0 +1,48 @@
+{
+ "id": "dragon",
+ "name": "진홍 용",
+ "frameWidth": 56,
+ "frameHeight": 27,
+ "frames": 5,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9444
+ },
+ "kind": "walk",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    672,
+    672
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    210,
+    210,
+    210,
+    210
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

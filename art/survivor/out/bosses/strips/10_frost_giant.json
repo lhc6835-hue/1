@@ -1,0 +1,48 @@
+{
+ "id": "frost_giant",
+ "name": "서리 거인",
+ "frameWidth": 44,
+ "frameHeight": 36,
+ "frames": 5,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9583
+ },
+ "kind": "walk",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    624,
+    624
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    195,
+    195,
+    195,
+    195
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

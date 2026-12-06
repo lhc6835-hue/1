@@ -1,0 +1,48 @@
+{
+ "id": "doctor",
+ "name": "백신 박사",
+ "frameWidth": 44,
+ "frameHeight": 34,
+ "frames": 5,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9559
+ },
+ "kind": "walk",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    480,
+    480
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    150,
+    150,
+    150,
+    150
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

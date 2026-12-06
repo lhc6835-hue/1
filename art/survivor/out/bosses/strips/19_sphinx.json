@@ -1,0 +1,44 @@
+{
+ "id": "sphinx",
+ "name": "황금 스핑크스",
+ "frameWidth": 48,
+ "frameHeight": 27,
+ "frames": 4,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9444
+ },
+ "kind": "glide",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    750,
+    750
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    2
+   ],
+   "durations": [
+    300,
+    300
+   ]
+  },
+  "hit": {
+   "frames": [
+    3,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

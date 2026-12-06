@@ -1,0 +1,48 @@
+{
+ "id": "paladin",
+ "name": "성광 단장",
+ "frameWidth": 36,
+ "frameHeight": 36,
+ "frames": 5,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9583
+ },
+ "kind": "walk",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    480,
+    480
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    150,
+    150,
+    150,
+    150
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

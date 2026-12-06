@@ -1,0 +1,44 @@
+{
+ "id": "archbishop",
+ "name": "퇴마 대주교",
+ "frameWidth": 36,
+ "frameHeight": 38,
+ "frames": 4,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9605
+ },
+ "kind": "glide",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    500,
+    500
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    2
+   ],
+   "durations": [
+    200,
+    200
+   ]
+  },
+  "hit": {
+   "frames": [
+    3,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

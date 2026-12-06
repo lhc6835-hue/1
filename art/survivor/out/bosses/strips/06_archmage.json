@@ -1,0 +1,44 @@
+{
+ "id": "archmage",
+ "name": "대마법사",
+ "frameWidth": 44,
+ "frameHeight": 41,
+ "frames": 5,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9634
+ },
+ "kind": "float",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    264,
+    264
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    180,
+    180
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

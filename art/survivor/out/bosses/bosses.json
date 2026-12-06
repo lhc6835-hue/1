@@ -1,0 +1,949 @@
+{
+ "count": 20,
+ "bosses": [
+  {
+   "no": 1,
+   "id": "paladin",
+   "name": "성광 단장",
+   "type": "좀비 사냥꾼",
+   "description": "황금 망치를 든 성기사단의 단장. 망치를 내려찍어 주변을 정화해요",
+   "width": 36,
+   "height": 36,
+   "kind": "walk",
+   "png": "png/01_paladin.png",
+   "strip": "strips/01_paladin.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      480,
+      480
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 2,
+   "id": "archbishop",
+   "name": "퇴마 대주교",
+   "type": "좀비 사냥꾼",
+   "description": "성광 지팡이로 언데드를 정화하는 대주교. 주변에 성스러운 빛을 뿌려요",
+   "width": 36,
+   "height": 38,
+   "kind": "glide",
+   "png": "png/02_archbishop.png",
+   "strip": "strips/02_archbishop.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      500,
+      500
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 3,
+   "id": "flamer",
+   "name": "화염방사 중장갑병",
+   "type": "좀비 사냥꾼",
+   "description": "방독면과 연료통을 멘 중장갑병. 앞쪽 부채꼴을 불바다로 만들어요",
+   "width": 44,
+   "height": 28,
+   "kind": "walk",
+   "png": "png/03_flamer.png",
+   "strip": "strips/03_flamer.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      480,
+      480
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 4,
+   "id": "commander",
+   "name": "특수부대 사령관",
+   "type": "좀비 사냥꾼",
+   "description": "베레모와 선글라스의 사령관. 개틀링 기관총을 난사해요",
+   "width": 44,
+   "height": 28,
+   "kind": "walk",
+   "png": "png/04_commander.png",
+   "strip": "strips/04_commander.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      480,
+      480
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 5,
+   "id": "hunter",
+   "name": "괴물 사냥꾼 대장",
+   "type": "좀비 사냥꾼",
+   "description": "넓은 챙 모자와 은빛 석궁의 베테랑 사냥꾼. 관통 화살을 쏴요",
+   "width": 44,
+   "height": 32,
+   "kind": "walk",
+   "png": "png/05_hunter.png",
+   "strip": "strips/05_hunter.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      480,
+      480
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 6,
+   "id": "archmage",
+   "name": "대마법사",
+   "type": "좀비 사냥꾼",
+   "description": "별무늬 모자의 대마법사. 떠다니며 거대한 마력 구체를 떨어뜨려요",
+   "width": 44,
+   "height": 41,
+   "kind": "float",
+   "png": "png/06_archmage.png",
+   "strip": "strips/06_archmage.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      264,
+      264
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 7,
+   "id": "shogun",
+   "name": "망령 사냥 쇼군",
+   "type": "좀비 사냥꾼",
+   "description": "금빛 초승달 투구의 쇼군. 긴 칼로 크게 베어 넘겨요",
+   "width": 44,
+   "height": 39,
+   "kind": "walk",
+   "png": "png/07_shogun.png",
+   "strip": "strips/07_shogun.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      480,
+      480
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 8,
+   "id": "doctor",
+   "name": "백신 박사",
+   "type": "좀비 사냥꾼",
+   "description": "거대 주사기를 든 미친 과학자. 백신을 뿌려 좀비를 녹여요",
+   "width": 44,
+   "height": 34,
+   "kind": "walk",
+   "png": "png/08_doctor.png",
+   "strip": "strips/08_doctor.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      480,
+      480
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 9,
+   "id": "valkyrie",
+   "name": "발키리",
+   "type": "좀비 사냥꾼",
+   "description": "날개 투구와 원형 방패의 전사. 창을 던져 일직선을 꿰뚫어요",
+   "width": 44,
+   "height": 40,
+   "kind": "walk",
+   "png": "png/09_valkyrie.png",
+   "strip": "strips/09_valkyrie.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      480,
+      480
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 10,
+   "id": "frost_giant",
+   "name": "서리 거인",
+   "type": "거대 괴수",
+   "description": "뿔 투구와 얼음 곤봉의 거인. 내려칠 때마다 땅이 얼어붙어요",
+   "width": 44,
+   "height": 36,
+   "kind": "walk",
+   "png": "png/10_frost_giant.png",
+   "strip": "strips/10_frost_giant.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      624,
+      624
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      195,
+      195,
+      195,
+      195
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 11,
+   "id": "archangel",
+   "name": "심판의 대천사",
+   "type": "거대 괴수",
+   "description": "거대한 날개와 불꽃 검의 천사. 하늘에서 빛의 기둥을 내리꽂아요",
+   "width": 52,
+   "height": 37,
+   "kind": "float",
+   "png": "png/11_archangel.png",
+   "strip": "strips/11_archangel.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      220,
+      220
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      150,
+      150
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 12,
+   "id": "lion_king",
+   "name": "사자왕 레오",
+   "type": "좀비 사냥꾼",
+   "description": "황금 갈기의 사자 기사. 포효로 주변 좀비를 밀쳐내요",
+   "width": 44,
+   "height": 39,
+   "kind": "walk",
+   "png": "png/12_lion_king.png",
+   "strip": "strips/12_lion_king.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      480,
+      480
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 13,
+   "id": "mech",
+   "name": "강철 거신 MK-7",
+   "type": "거대 괴수",
+   "description": "좀비 소탕용 거대 로봇. 양팔 포로 미사일을 퍼부어요",
+   "width": 40,
+   "height": 30,
+   "kind": "walk",
+   "png": "png/13_mech.png",
+   "strip": "strips/13_mech.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      672,
+      672
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      210,
+      210,
+      210,
+      210
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 14,
+   "id": "golem",
+   "name": "룬 골렘",
+   "type": "거대 괴수",
+   "description": "고대 룬이 새겨진 바위 거인. 땅을 내리쳐 충격파를 일으켜요",
+   "width": 44,
+   "height": 25,
+   "kind": "walk",
+   "png": "png/14_golem.png",
+   "strip": "strips/14_golem.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      720,
+      720
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      225,
+      225,
+      225,
+      225
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 15,
+   "id": "treant",
+   "name": "고목 수호자",
+   "type": "거대 괴수",
+   "description": "천 년 묵은 나무 거인. 뿌리를 뻗어 좀비를 묶어요",
+   "width": 44,
+   "height": 27,
+   "kind": "walk",
+   "png": "png/15_treant.png",
+   "strip": "strips/15_treant.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      720,
+      720
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      225,
+      225,
+      225,
+      225
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 16,
+   "id": "dragon",
+   "name": "진홍 용",
+   "type": "거대 괴수",
+   "description": "날개를 펼친 붉은 용. 불길을 길게 내뿜어요",
+   "width": 56,
+   "height": 27,
+   "kind": "walk",
+   "png": "png/16_dragon.png",
+   "strip": "strips/16_dragon.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      672,
+      672
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      210,
+      210,
+      210,
+      210
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 17,
+   "id": "phoenix",
+   "name": "불사조",
+   "type": "거대 괴수",
+   "description": "불꽃 날개의 신조. 쓰러뜨려도 한 번 되살아나요",
+   "width": 52,
+   "height": 27,
+   "kind": "float",
+   "png": "png/17_phoenix.png",
+   "strip": "strips/17_phoenix.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durations": [
+      220,
+      220,
+      220,
+      220
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durations": [
+      150,
+      150,
+      150,
+      150
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 18,
+   "id": "kraken",
+   "name": "심해 크라켄",
+   "type": "거대 괴수",
+   "description": "늪에서 올라온 거대 문어. 촉수로 휩쓸고 먹물을 뿌려요",
+   "width": 48,
+   "height": 25,
+   "kind": "glide",
+   "png": "png/18_kraken.png",
+   "strip": "strips/18_kraken.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      650,
+      650
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      260,
+      260
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 19,
+   "id": "sphinx",
+   "name": "황금 스핑크스",
+   "type": "거대 괴수",
+   "description": "사막의 수수께끼 수호자. 눈에서 모래 광선을 쏴요",
+   "width": 48,
+   "height": 27,
+   "kind": "glide",
+   "png": "png/19_sphinx.png",
+   "strip": "strips/19_sphinx.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      750,
+      750
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "no": 20,
+   "id": "sun_titan",
+   "name": "태양 거신",
+   "type": "거대 괴수",
+   "description": "태양 원반을 등에 진 황금 거인. 주변을 태양열로 태워요",
+   "width": 48,
+   "height": 36,
+   "kind": "walk",
+   "png": "png/20_sun_titan.png",
+   "strip": "strips/20_sun_titan.png",
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      672,
+      672
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      210,
+      210,
+      210,
+      210
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "id": "treant",
+ "name": "고목 수호자",
+ "frameWidth": 44,
+ "frameHeight": 27,
+ "frames": 5,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9444
+ },
+ "kind": "walk",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    720,
+    720
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    225,
+    225,
+    225,
+    225
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

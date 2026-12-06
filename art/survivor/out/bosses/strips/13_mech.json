@@ -1,0 +1,48 @@
+{
+ "id": "mech",
+ "name": "강철 거신 MK-7",
+ "frameWidth": 40,
+ "frameHeight": 30,
+ "frames": 5,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.95
+ },
+ "kind": "walk",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    672,
+    672
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    210,
+    210,
+    210,
+    210
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "id": "sun_titan",
+ "name": "태양 거신",
+ "frameWidth": 48,
+ "frameHeight": 36,
+ "frames": 5,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9583
+ },
+ "kind": "walk",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    672,
+    672
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    210,
+    210,
+    210,
+    210
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

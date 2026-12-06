@@ -1,0 +1,44 @@
+{
+ "id": "kraken",
+ "name": "심해 크라켄",
+ "frameWidth": 48,
+ "frameHeight": 25,
+ "frames": 4,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.94
+ },
+ "kind": "glide",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "durations": [
+    650,
+    650
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    2
+   ],
+   "durations": [
+    260,
+    260
+   ]
+  },
+  "hit": {
+   "frames": [
+    3,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}

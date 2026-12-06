@@ -1,0 +1,52 @@
+{
+ "id": "phoenix",
+ "name": "불사조",
+ "frameWidth": 52,
+ "frameHeight": 27,
+ "frames": 5,
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9444
+ },
+ "kind": "float",
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "durations": [
+    220,
+    220,
+    220,
+    220
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "durations": [
+    150,
+    150,
+    150,
+    150
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ }
+}
