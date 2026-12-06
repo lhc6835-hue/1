@@ -1,0 +1,51 @@
+{
+  "id": "coldfire",
+  "no": 111,
+  "name": "푸른 불꽃 좀비",
+  "category": "원소",
+  "size": "normal",
+  "description": "차가운 푸른 불길에 휩싸인 좀비",
+  "frameWidth": 16,
+  "frameHeight": 14,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 12
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

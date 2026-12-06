@@ -1,0 +1,51 @@
+{
+  "id": "snowman",
+  "no": 102,
+  "name": "눈사람 좀비",
+  "category": "원소",
+  "size": "normal",
+  "description": "눈으로 뒤덮여 눈사람이 된 좀비",
+  "frameWidth": 16,
+  "frameHeight": 13,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 11
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

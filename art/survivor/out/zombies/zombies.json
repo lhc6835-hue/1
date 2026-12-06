@@ -1,5 +1,5 @@
 {
-  "count": 100,
+  "count": 200,
   "zombies": [
     {
       "id": "classic",
@@ -5184,6 +5184,5194 @@
         }
       },
       "file": "strips/100_crow.png"
+    },
+    {
+      "id": "storm",
+      "no": 101,
+      "name": "먹구름 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "머리 위에 비구름을 달고 다니는 좀비",
+      "frameWidth": 16,
+      "frameHeight": 15,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 13
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/101_storm.png"
+    },
+    {
+      "id": "snowman",
+      "no": 102,
+      "name": "눈사람 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "눈으로 뒤덮여 눈사람이 된 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/102_snowman.png"
+    },
+    {
+      "id": "ash",
+      "no": 103,
+      "name": "잿더미 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "불타고 남은 재가 흩날리는 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/103_ash.png"
+    },
+    {
+      "id": "coral",
+      "no": 104,
+      "name": "산호 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "몸에서 산호가 자라난 심해 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/104_coral.png"
+    },
+    {
+      "id": "cobweb",
+      "no": 105,
+      "name": "거미줄 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "거미줄에 감기고 거미가 매달린 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/105_cobweb.png"
+    },
+    {
+      "id": "beehive",
+      "no": 106,
+      "name": "벌집 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "머리에 벌집이 붙어 벌이 맴도는 좀비",
+      "frameWidth": 16,
+      "frameHeight": 15,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 13
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/106_beehive.png"
+    },
+    {
+      "id": "vine",
+      "no": 107,
+      "name": "덩굴 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "온몸을 덩굴이 휘감은 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/107_vine.png"
+    },
+    {
+      "id": "cactus",
+      "no": 108,
+      "name": "선인장 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "가시가 돋은 사막 선인장 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/108_cactus.png"
+    },
+    {
+      "id": "fog",
+      "no": 109,
+      "name": "안개 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "발밑에서 안개가 피어오르는 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/109_fog.png"
+    },
+    {
+      "id": "obsidian",
+      "no": 110,
+      "name": "흑요석 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "검은 유리처럼 굳어 보랏빛이 도는 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/110_obsidian.png"
+    },
+    {
+      "id": "coldfire",
+      "no": 111,
+      "name": "푸른 불꽃 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "차가운 푸른 불길에 휩싸인 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/111_coldfire.png"
+    },
+    {
+      "id": "neon",
+      "no": 112,
+      "name": "네온 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "어둠 속에서 형광색으로 빛나는 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/112_neon.png"
+    },
+    {
+      "id": "rust",
+      "no": 113,
+      "name": "녹슨 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "녹이 슬어 쇠처럼 변한 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/113_rust.png"
+    },
+    {
+      "id": "goo",
+      "no": 114,
+      "name": "점액 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "보라색 점액이 흘러내리는 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/114_goo.png"
+    },
+    {
+      "id": "glowshroom",
+      "no": 115,
+      "name": "발광 버섯 좀비",
+      "category": "원소",
+      "size": "normal",
+      "description": "몸에서 푸르게 빛나는 버섯이 돋은 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/115_glowshroom.png"
+    },
+    {
+      "id": "guard",
+      "no": 116,
+      "name": "간수 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "열쇠 꾸러미와 경찰봉을 든 간수 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/116_guard.png"
+    },
+    {
+      "id": "barista",
+      "no": 117,
+      "name": "바리스타 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "초록 앞치마에 커피잔을 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/117_barista.png"
+    },
+    {
+      "id": "librarian",
+      "no": 118,
+      "name": "사서 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "안경을 쓰고 책을 든 사서 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/118_librarian.png"
+    },
+    {
+      "id": "teacher",
+      "no": 119,
+      "name": "교사 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "지시봉을 든 선생님 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/119_teacher.png"
+    },
+    {
+      "id": "gamer",
+      "no": 120,
+      "name": "게이머 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "후드티에 헤드폰을 쓴 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/120_gamer.png"
+    },
+    {
+      "id": "skater",
+      "no": 121,
+      "name": "스케이터 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "모자를 거꾸로 쓰고 보드를 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/121_skater.png"
+    },
+    {
+      "id": "surfer",
+      "no": 122,
+      "name": "서퍼 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "잠수복 차림으로 서핑보드를 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/122_surfer.png"
+    },
+    {
+      "id": "lifeguard",
+      "no": 123,
+      "name": "구조대원 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "호루라기와 구명 튜브를 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/123_lifeguard.png"
+    },
+    {
+      "id": "pilot",
+      "no": 124,
+      "name": "조종사 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "가죽 비행모와 고글, 흰 머플러의 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/124_pilot.png"
+    },
+    {
+      "id": "attendant",
+      "no": 125,
+      "name": "승무원 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "작은 모자와 스카프의 승무원 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/125_attendant.png"
+    },
+    {
+      "id": "conductor",
+      "no": 126,
+      "name": "열차 차장 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "금줄 모자를 쓴 열차 차장 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/126_conductor.png"
+    },
+    {
+      "id": "security",
+      "no": 127,
+      "name": "경비원 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "손전등을 비추는 경비원 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/127_security.png"
+    },
+    {
+      "id": "gardener",
+      "no": 128,
+      "name": "정원사 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "챙 넓은 모자와 정원 가위를 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/128_gardener.png"
+    },
+    {
+      "id": "beekeeper",
+      "no": 129,
+      "name": "양봉업자 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "그물 모자와 흰 작업복의 양봉업자 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/129_beekeeper.png"
+    },
+    {
+      "id": "carpenter",
+      "no": 130,
+      "name": "목수 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "귀에 연필을 꽂고 망치를 든 목수 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/130_carpenter.png"
+    },
+    {
+      "id": "welder",
+      "no": 131,
+      "name": "용접공 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "용접 마스크와 토치를 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/131_welder.png"
+    },
+    {
+      "id": "lineman",
+      "no": 132,
+      "name": "전기 기사 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "흰 안전모와 전선 뭉치를 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/132_lineman.png"
+    },
+    {
+      "id": "courier",
+      "no": 133,
+      "name": "택배 기사 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "택배 상자를 든 기사 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/133_courier.png"
+    },
+    {
+      "id": "sailor",
+      "no": 134,
+      "name": "수병 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "세일러 칼라와 흰 모자의 수병 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/134_sailor.png"
+    },
+    {
+      "id": "hunter",
+      "no": 135,
+      "name": "사냥꾼 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "주황 모자에 엽총을 든 사냥꾼 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/135_hunter.png"
+    },
+    {
+      "id": "climber",
+      "no": 136,
+      "name": "등산가 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "밧줄을 메고 피켈을 든 등산가 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/136_climber.png"
+    },
+    {
+      "id": "skier",
+      "no": 137,
+      "name": "스키어 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "고글과 스키 폴을 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/137_skier.png"
+    },
+    {
+      "id": "racer",
+      "no": 138,
+      "name": "카레이서 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "금 간 바이저 너머로 눈이 보이는 레이서 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/138_racer.png"
+    },
+    {
+      "id": "cyclist",
+      "no": 139,
+      "name": "자전거 배달원 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "헬멧과 배달 가방을 멘 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/139_cyclist.png"
+    },
+    {
+      "id": "reporter",
+      "no": 140,
+      "name": "기자 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "중절모에 마이크를 든 기자 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/140_reporter.png"
+    },
+    {
+      "id": "cameraman",
+      "no": 141,
+      "name": "카메라맨 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "어깨에 방송 카메라를 멘 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/141_cameraman.png"
+    },
+    {
+      "id": "idol",
+      "no": 142,
+      "name": "아이돌 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "헤드셋 마이크와 반짝이 의상의 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/142_idol.png"
+    },
+    {
+      "id": "ballerina",
+      "no": 143,
+      "name": "발레리나 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "분홍 튀튀를 입은 발레리나 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/143_ballerina.png"
+    },
+    {
+      "id": "drummer",
+      "no": 144,
+      "name": "드러머 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "배에 북을 메고 스틱을 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/144_drummer.png"
+    },
+    {
+      "id": "violinist",
+      "no": 145,
+      "name": "바이올리니스트 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "바이올린을 켜는 연주자 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/145_violinist.png"
+    },
+    {
+      "id": "balloon",
+      "no": 146,
+      "name": "풍선 장수 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "풍선 다발을 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 15,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 13
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/146_balloon.png"
+    },
+    {
+      "id": "icecream",
+      "no": 147,
+      "name": "아이스크림 장수 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "줄무늬 모자에 아이스크림을 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/147_icecream.png"
+    },
+    {
+      "id": "mascot",
+      "no": 148,
+      "name": "인형탈 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "곰 인형탈 속에서 얼굴을 내민 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/148_mascot.png"
+    },
+    {
+      "id": "wrestler",
+      "no": 149,
+      "name": "레슬러 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "복면과 챔피언 벨트의 레슬러 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/149_wrestler.png"
+    },
+    {
+      "id": "lifter",
+      "no": 150,
+      "name": "역도 선수 좀비",
+      "category": "직업",
+      "size": "normal",
+      "description": "아령을 든 역도 선수 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/150_lifter.png"
+    },
+    {
+      "id": "gladiator",
+      "no": 151,
+      "name": "검투사 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "삼지창과 그물을 든 검투사 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/151_gladiator.png"
+    },
+    {
+      "id": "archer",
+      "no": 152,
+      "name": "궁수 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "초록 후드에 활을 든 궁수 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/152_archer.png"
+    },
+    {
+      "id": "friar",
+      "no": 153,
+      "name": "수도사 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "정수리를 민 머리와 밧줄 허리띠의 수도사 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/153_friar.png"
+    },
+    {
+      "id": "alchemist",
+      "no": 154,
+      "name": "연금술사 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "가죽 앞치마에 물약을 든 연금술사 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/154_alchemist.png"
+    },
+    {
+      "id": "bard",
+      "no": 155,
+      "name": "음유시인 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "깃털 모자에 류트를 든 음유시인 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/155_bard.png"
+    },
+    {
+      "id": "mercenary",
+      "no": 156,
+      "name": "용병 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "얼굴에 흉터, 대검을 든 용병 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/156_mercenary.png"
+    },
+    {
+      "id": "musketeer",
+      "no": 157,
+      "name": "총사 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "깃털 달린 넓은 모자와 레이피어의 총사 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/157_musketeer.png"
+    },
+    {
+      "id": "princess",
+      "no": 158,
+      "name": "공주 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "고깔 모자와 분홍 드레스의 공주 좀비",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 14
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/158_princess.png"
+    },
+    {
+      "id": "druid",
+      "no": 159,
+      "name": "드루이드 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "사슴뿔 관과 나뭇잎 옷의 드루이드 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/159_druid.png"
+    },
+    {
+      "id": "darkmage",
+      "no": 160,
+      "name": "흑마법사 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "해골 지팡이를 든 흑마법사 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/160_darkmage.png"
+    },
+    {
+      "id": "fallen_paladin",
+      "no": 161,
+      "name": "타락한 성기사 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "흰 갑옷과 철퇴의 타락한 성기사 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/161_fallen_paladin.png"
+    },
+    {
+      "id": "crusader",
+      "no": 162,
+      "name": "원정 기사 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "붉은 문장 겉옷을 입은 원정 기사 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/162_crusader.png"
+    },
+    {
+      "id": "rogue",
+      "no": 163,
+      "name": "도적 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "어두운 후드에 단검 두 자루를 든 도적 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/163_rogue.png"
+    },
+    {
+      "id": "dwarf",
+      "no": 164,
+      "name": "드워프 좀비",
+      "category": "역사·판타지",
+      "size": "small",
+      "description": "작고 단단한 몸에 수염이 무성한 드워프 좀비",
+      "frameWidth": 16,
+      "frameHeight": 10,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 8
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            90,
+            90,
+            90,
+            90
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/164_dwarf.png"
+    },
+    {
+      "id": "elf",
+      "no": 165,
+      "name": "엘프 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "뾰족한 귀와 금발의 엘프 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/165_elf.png"
+    },
+    {
+      "id": "orc",
+      "no": 166,
+      "name": "오크 좀비",
+      "category": "역사·판타지",
+      "size": "large",
+      "description": "엄니가 솟은 거대한 오크 좀비",
+      "frameWidth": 20,
+      "frameHeight": 16,
+      "frameCount": 5,
+      "anchor": {
+        "x": 10.0,
+        "y": 14
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            520,
+            520
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            160,
+            160,
+            160,
+            160
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/166_orc.png"
+    },
+    {
+      "id": "witchhunter",
+      "no": 167,
+      "name": "마녀 사냥꾼 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "버클 모자에 석궁을 든 마녀 사냥꾼 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/167_witchhunter.png"
+    },
+    {
+      "id": "royalguard",
+      "no": 168,
+      "name": "근위병 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "높은 털모자와 붉은 제복의 근위병 좀비",
+      "frameWidth": 16,
+      "frameHeight": 15,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 13
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/168_royalguard.png"
+    },
+    {
+      "id": "pharaoh",
+      "no": 169,
+      "name": "파라오 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "금색과 청색 줄무늬 두건의 파라오 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/169_pharaoh.png"
+    },
+    {
+      "id": "parrot_pirate",
+      "no": 170,
+      "name": "앵무새 해적 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "어깨에 앵무새를 얹은 해적 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/170_parrot_pirate.png"
+    },
+    {
+      "id": "ghost_sailor",
+      "no": 171,
+      "name": "유령선 선원 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "줄무늬 셔츠의 유령선 선원 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/171_ghost_sailor.png"
+    },
+    {
+      "id": "ronin",
+      "no": 172,
+      "name": "방랑 무사 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "삿갓을 쓰고 칼을 든 방랑 무사 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/172_ronin.png"
+    },
+    {
+      "id": "reaper",
+      "no": 173,
+      "name": "사신 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "검은 두건과 큰 낫을 든 사신 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/173_reaper.png"
+    },
+    {
+      "id": "fallen_angel",
+      "no": 174,
+      "name": "타락 천사 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "빛 잃은 후광과 찢어진 날개의 천사 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/174_fallen_angel.png"
+    },
+    {
+      "id": "demon",
+      "no": 175,
+      "name": "악마 좀비",
+      "category": "역사·판타지",
+      "size": "normal",
+      "description": "뿔과 꼬리가 돋은 붉은 악마 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/175_demon.png"
+    },
+    {
+      "id": "bunny",
+      "no": 176,
+      "name": "토끼 탈 좀비",
+      "category": "이벤트",
+      "size": "normal",
+      "description": "토끼 귀 머리띠를 쓴 좀비",
+      "frameWidth": 16,
+      "frameHeight": 15,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 13
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/176_bunny.png"
+    },
+    {
+      "id": "reindeer",
+      "no": 177,
+      "name": "루돌프 좀비",
+      "category": "이벤트",
+      "size": "normal",
+      "description": "사슴뿔과 빨간 코의 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/177_reindeer.png"
+    },
+    {
+      "id": "xmas_elf",
+      "no": 178,
+      "name": "산타 요정 좀비",
+      "category": "이벤트",
+      "size": "normal",
+      "description": "방울 달린 초록 모자의 산타 요정 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/178_xmas_elf.png"
+    },
+    {
+      "id": "party",
+      "no": 179,
+      "name": "파티 좀비",
+      "category": "이벤트",
+      "size": "normal",
+      "description": "고깔모자를 쓰고 피리를 부는 좀비",
+      "frameWidth": 16,
+      "frameHeight": 15,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 13
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/179_party.png"
+    },
+    {
+      "id": "swimmer",
+      "no": 180,
+      "name": "수영복 좀비",
+      "category": "이벤트",
+      "size": "normal",
+      "description": "물안경과 튜브를 찬 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/180_swimmer.png"
+    },
+    {
+      "id": "pajama",
+      "no": 181,
+      "name": "잠옷 좀비",
+      "category": "이벤트",
+      "size": "normal",
+      "description": "수면 모자에 곰 인형을 든 잠옷 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/181_pajama.png"
+    },
+    {
+      "id": "raincoat_kid",
+      "no": 182,
+      "name": "우비 아이 좀비",
+      "category": "이벤트",
+      "size": "small",
+      "description": "노란 우비를 입은 아이 좀비",
+      "frameWidth": 16,
+      "frameHeight": 10,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 8
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            90,
+            90,
+            90,
+            90
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/182_raincoat_kid.png"
+    },
+    {
+      "id": "graduate",
+      "no": 183,
+      "name": "졸업생 좀비",
+      "category": "이벤트",
+      "size": "normal",
+      "description": "학사모를 쓰고 졸업장을 든 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/183_graduate.png"
+    },
+    {
+      "id": "sheet_ghost",
+      "no": 184,
+      "name": "이불 유령 좀비",
+      "category": "이벤트",
+      "size": "normal",
+      "description": "구멍 뚫린 이불을 뒤집어쓴 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/184_sheet_ghost.png"
+    },
+    {
+      "id": "skullpaint",
+      "no": 185,
+      "name": "해골 분장 좀비",
+      "category": "이벤트",
+      "size": "normal",
+      "description": "얼굴에 해골 분장을 한 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/185_skullpaint.png"
+    },
+    {
+      "id": "bigarm",
+      "no": 186,
+      "name": "거대 팔 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "한쪽 팔만 거대하게 부푼 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/186_bigarm.png"
+    },
+    {
+      "id": "parasite",
+      "no": 187,
+      "name": "기생충 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "머리에서 기생충이 꿈틀대며 나온 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/187_parasite.png"
+    },
+    {
+      "id": "fleshblob",
+      "no": 188,
+      "name": "고깃덩어리 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "살덩이가 뭉쳐 굴러다니는 괴물",
+      "frameWidth": 16,
+      "frameHeight": 11,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 9
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/188_fleshblob.png"
+    },
+    {
+      "id": "tentacle",
+      "no": 189,
+      "name": "촉수 입 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "입에서 촉수가 늘어진 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/189_tentacle.png"
+    },
+    {
+      "id": "bellymouth",
+      "no": 190,
+      "name": "배 입 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "배에 이빨 달린 입이 생긴 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/190_bellymouth.png"
+    },
+    {
+      "id": "lanky",
+      "no": 191,
+      "name": "키다리 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "팔다리가 길게 늘어난 키다리 좀비",
+      "frameWidth": 16,
+      "frameHeight": 14,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 12
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/191_lanky.png"
+    },
+    {
+      "id": "thirdeye",
+      "no": 192,
+      "name": "세 눈 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "이마에 세 번째 눈이 뜬 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/192_thirdeye.png"
+    },
+    {
+      "id": "bonespike",
+      "no": 193,
+      "name": "뼈 가시 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "어깨와 등에서 뼈 가시가 솟은 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/193_bonespike.png"
+    },
+    {
+      "id": "onearm",
+      "no": 194,
+      "name": "외팔 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "한쪽 팔을 잃은 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/194_onearm.png"
+    },
+    {
+      "id": "masked",
+      "no": 195,
+      "name": "도자기 가면 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "금 간 도자기 가면을 쓴 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/195_masked.png"
+    },
+    {
+      "id": "cyborg",
+      "no": 196,
+      "name": "사이보그 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "기계 눈과 기계 팔이 달린 좀비",
+      "frameWidth": 16,
+      "frameHeight": 12,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/196_cyborg.png"
+    },
+    {
+      "id": "ratking",
+      "no": 197,
+      "name": "쥐떼 좀비",
+      "category": "변이체",
+      "size": "normal",
+      "description": "머리와 주머니에 쥐가 들끓는 좀비",
+      "frameWidth": 16,
+      "frameHeight": 13,
+      "frameCount": 5,
+      "anchor": {
+        "x": 8.0,
+        "y": 11
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            420,
+            420
+          ]
+        },
+        "walk": {
+          "frames": [
+            2,
+            0,
+            3,
+            0
+          ],
+          "ms": [
+            120,
+            120,
+            120,
+            120
+          ]
+        },
+        "hit": {
+          "frames": [
+            4,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/197_ratking.png"
+    },
+    {
+      "id": "cat",
+      "no": 198,
+      "name": "좀비 고양이",
+      "category": "동물",
+      "size": "small",
+      "description": "꼬리를 세운 좀비 고양이",
+      "frameWidth": 16,
+      "frameHeight": 10,
+      "frameCount": 4,
+      "anchor": {
+        "x": 8.0,
+        "y": 8
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            2
+          ],
+          "ms": [
+            400,
+            400
+          ]
+        },
+        "walk": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            100,
+            100
+          ]
+        },
+        "hit": {
+          "frames": [
+            3,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/198_cat.png"
+    },
+    {
+      "id": "bear",
+      "no": 199,
+      "name": "좀비 곰",
+      "category": "동물",
+      "size": "large",
+      "description": "갈비뼈가 드러난 거대한 좀비 곰",
+      "frameWidth": 20,
+      "frameHeight": 12,
+      "frameCount": 4,
+      "anchor": {
+        "x": 10.0,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            2
+          ],
+          "ms": [
+            400,
+            400
+          ]
+        },
+        "walk": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            100,
+            100
+          ]
+        },
+        "hit": {
+          "frames": [
+            3,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/199_bear.png"
+    },
+    {
+      "id": "snake",
+      "no": 200,
+      "name": "좀비 뱀",
+      "category": "동물",
+      "size": "small",
+      "description": "썩어 뼈가 드러난 좀비 뱀",
+      "frameWidth": 16,
+      "frameHeight": 9,
+      "frameCount": 3,
+      "anchor": {
+        "x": 8.0,
+        "y": 7
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            500,
+            500
+          ]
+        },
+        "walk": {
+          "frames": [
+            0,
+            1
+          ],
+          "ms": [
+            260,
+            260
+          ]
+        },
+        "hit": {
+          "frames": [
+            2,
+            0
+          ],
+          "ms": [
+            70,
+            130
+          ]
+        }
+      },
+      "file": "strips/200_snake.png"
     }
   ]
 }

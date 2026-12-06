@@ -1,0 +1,51 @@
+{
+  "id": "bard",
+  "no": 155,
+  "name": "음유시인 좀비",
+  "category": "역사·판타지",
+  "size": "normal",
+  "description": "깃털 모자에 류트를 든 음유시인 좀비",
+  "frameWidth": 16,
+  "frameHeight": 14,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 12
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

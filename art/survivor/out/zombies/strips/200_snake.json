@@ -1,0 +1,47 @@
+{
+  "id": "snake",
+  "no": 200,
+  "name": "좀비 뱀",
+  "category": "동물",
+  "size": "small",
+  "description": "썩어 뼈가 드러난 좀비 뱀",
+  "frameWidth": 16,
+  "frameHeight": 9,
+  "frameCount": 3,
+  "anchor": {
+    "x": 8.0,
+    "y": 7
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        500,
+        500
+      ]
+    },
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        260,
+        260
+      ]
+    },
+    "hit": {
+      "frames": [
+        2,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

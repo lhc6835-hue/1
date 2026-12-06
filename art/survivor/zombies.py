@@ -487,8 +487,11 @@ Z = [
 ('crow', '좀비 까마귀', '동물', 'crow', 'rot', {'3': 'R'}, [], '하늘에서 덮치는 좀비 까마귀'),
 ]
 
-ANIM_KIND = {'dog': 'quad', 'rat': 'quad', 'crow': 'fly', 'ghost': 'float', 'head': 'hop', 'crawler': 'crawl'}
-SIZE = {'child': 'small', 'head': 'small', 'rat': 'small', 'crow': 'small', 'dog': 'small',
+from zombies2 import PARTS2, SHAPES2, ALT2, Z2, ANIM2, SIZE2
+P.update(PARTS2); SHAPES.update(SHAPES2); ALT.update(ALT2); Z.extend(Z2)
+
+ANIM_KIND = {**ANIM2, 'dog': 'quad', 'rat': 'quad', 'crow': 'fly', 'ghost': 'float', 'head': 'hop', 'crawler': 'crawl'}
+SIZE = {**SIZE2, 'child': 'small', 'head': 'small', 'rat': 'small', 'crow': 'small', 'dog': 'small',
         'fat': 'large', 'brute': 'large', 'fourarm': 'normal', 'twohead': 'normal'}
 
 # ---------- 조립 ----------
@@ -638,8 +641,8 @@ def main():
     out = os.path.join(here, 'out', 'zombies')
     if os.path.exists(out): shutil.rmtree(out)
     for d in ('png', 'strips'): os.makedirs(os.path.join(out, d))
-    assert len(Z) == 100, len(Z)
-    assert len({z[0] for z in Z}) == 100
+    assert len(Z) == 200, len(Z)
+    assert len({z[0] for z in Z}) == 200
     catalog, strips = [], []
     for i, (zid, name, cat, shape, skin, colors, parts, desc) in enumerate(Z, 1):
         g = build(zid, shape, skin, colors, parts)

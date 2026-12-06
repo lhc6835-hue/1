@@ -1,0 +1,51 @@
+{
+  "id": "raincoat_kid",
+  "no": 182,
+  "name": "우비 아이 좀비",
+  "category": "이벤트",
+  "size": "small",
+  "description": "노란 우비를 입은 아이 좀비",
+  "frameWidth": 16,
+  "frameHeight": 10,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 8
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        90,
+        90,
+        90,
+        90
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

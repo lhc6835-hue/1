@@ -1,0 +1,51 @@
+{
+  "id": "xmas_elf",
+  "no": 178,
+  "name": "산타 요정 좀비",
+  "category": "이벤트",
+  "size": "normal",
+  "description": "방울 달린 초록 모자의 산타 요정 좀비",
+  "frameWidth": 16,
+  "frameHeight": 14,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 12
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

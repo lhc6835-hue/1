@@ -1,0 +1,51 @@
+{
+  "id": "sheet_ghost",
+  "no": 184,
+  "name": "이불 유령 좀비",
+  "category": "이벤트",
+  "size": "normal",
+  "description": "구멍 뚫린 이불을 뒤집어쓴 좀비",
+  "frameWidth": 16,
+  "frameHeight": 12,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 10
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

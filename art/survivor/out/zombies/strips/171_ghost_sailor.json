@@ -1,0 +1,51 @@
+{
+  "id": "ghost_sailor",
+  "no": 171,
+  "name": "유령선 선원 좀비",
+  "category": "역사·판타지",
+  "size": "normal",
+  "description": "줄무늬 셔츠의 유령선 선원 좀비",
+  "frameWidth": 16,
+  "frameHeight": 12,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 10
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

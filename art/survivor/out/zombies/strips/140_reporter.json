@@ -1,0 +1,51 @@
+{
+  "id": "reporter",
+  "no": 140,
+  "name": "기자 좀비",
+  "category": "직업",
+  "size": "normal",
+  "description": "중절모에 마이크를 든 기자 좀비",
+  "frameWidth": 16,
+  "frameHeight": 12,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 10
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

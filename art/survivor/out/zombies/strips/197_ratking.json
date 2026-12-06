@@ -1,0 +1,51 @@
+{
+  "id": "ratking",
+  "no": 197,
+  "name": "쥐떼 좀비",
+  "category": "변이체",
+  "size": "normal",
+  "description": "머리와 주머니에 쥐가 들끓는 좀비",
+  "frameWidth": 16,
+  "frameHeight": 13,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 11
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

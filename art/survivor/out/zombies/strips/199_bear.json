@@ -1,0 +1,47 @@
+{
+  "id": "bear",
+  "no": 199,
+  "name": "좀비 곰",
+  "category": "동물",
+  "size": "large",
+  "description": "갈비뼈가 드러난 거대한 좀비 곰",
+  "frameWidth": 20,
+  "frameHeight": 12,
+  "frameCount": 4,
+  "anchor": {
+    "x": 10.0,
+    "y": 10
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        2
+      ],
+      "ms": [
+        400,
+        400
+      ]
+    },
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        100,
+        100
+      ]
+    },
+    "hit": {
+      "frames": [
+        3,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

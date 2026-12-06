@@ -1,0 +1,51 @@
+{
+  "id": "coral",
+  "no": 104,
+  "name": "산호 좀비",
+  "category": "원소",
+  "size": "normal",
+  "description": "몸에서 산호가 자라난 심해 좀비",
+  "frameWidth": 16,
+  "frameHeight": 12,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 10
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}

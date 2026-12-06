@@ -1,0 +1,51 @@
+{
+  "id": "fleshblob",
+  "no": 188,
+  "name": "고깃덩어리 좀비",
+  "category": "변이체",
+  "size": "normal",
+  "description": "살덩이가 뭉쳐 굴러다니는 괴물",
+  "frameWidth": 16,
+  "frameHeight": 11,
+  "frameCount": 5,
+  "anchor": {
+    "x": 8.0,
+    "y": 9
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": [
+        420,
+        420
+      ]
+    },
+    "walk": {
+      "frames": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "hit": {
+      "frames": [
+        4,
+        0
+      ],
+      "ms": [
+        70,
+        130
+      ]
+    }
+  }
+}
