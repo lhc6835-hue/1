@@ -1,0 +1,54 @@
+{
+ "id": "necromancer",
+ "name": "강령술사",
+ "stage": 2,
+ "frameWidth": 16,
+ "frameHeight": 13,
+ "frames": 6,
+ "kind": "walk",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.8846
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    5,
+    1,
+    5
+   ],
+   "durations": [
+    420,
+    420,
+    420,
+    420
+   ]
+  },
+  "walk": {
+   "frames": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "durations": [
+    120,
+    120,
+    120,
+    120
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ },
+ "note": "오른쪽을 보는 기준. 왼쪽으로 갈 땐 좌우 반전"
+}

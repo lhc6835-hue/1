@@ -1,0 +1,54 @@
+{
+ "id": "lich",
+ "name": "리치",
+ "stage": 4,
+ "frameWidth": 16,
+ "frameHeight": 15,
+ "frames": 5,
+ "kind": "float",
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9
+ },
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    3,
+    1,
+    2
+   ],
+   "durations": [
+    260,
+    260,
+    260,
+    260
+   ]
+  },
+  "walk": {
+   "frames": [
+    0,
+    3,
+    1,
+    2
+   ],
+   "durations": [
+    160,
+    160,
+    160,
+    160
+   ]
+  },
+  "hit": {
+   "frames": [
+    4,
+    0
+   ],
+   "durations": [
+    70,
+    130
+   ]
+  }
+ },
+ "note": "오른쪽을 보는 기준. 왼쪽으로 갈 땐 좌우 반전"
+}
