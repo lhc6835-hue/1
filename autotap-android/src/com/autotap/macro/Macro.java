@@ -28,6 +28,9 @@ public class Macro {
     public int repeat = 0;
     public int speed = 100;
     public int loopDelay = 300;
+    /** App the macro was recorded in (null = any app), and its name for display. */
+    public String pkg;
+    public String appLabel;
     public final List<Gesture> gestures = new ArrayList<>();
 
     /** Deep copy with a new id (used by "duplicate"). */
@@ -70,6 +73,61 @@ public class Macro {
         Gesture first = gestures.get(0);
         Gesture last = gestures.get(gestures.size() - 1);
         return last.start + last.duration() - first.start;
+    }
+
+    // ---------------------------------------------------------------- editing
+
+    private static long end(Gesture g) {
+        return g.start + g.duration();
+    }
+
+    /** Pause between the end of gesture i-1 and the start of gesture i. */
+    public long waitBefore(int i) {
+        if (i <= 0 || i >= gestures.size()) return 0;
+        return Math.max(0, gestures.get(i).start - end(gestures.get(i - 1)));
+    }
+
+    /** Changes the pause before gesture i; everything after it moves along. */
+    public void setWaitBefore(int i, long w) {
+        if (i <= 0 || i >= gestures.size()) return;
+        long delta = end(gestures.get(i - 1)) + Math.max(0, w) - gestures.get(i).start;
+        for (int j = i; j < gestures.size(); j++) gestures.get(j).start += delta;
+    }
+
+    /** Removes gesture i. The pause that came before it is kept before the next one. */
+    public void removeGesture(int i) {
+        if (i < 0 || i >= gestures.size()) return;
+        if (i > 0 && i < gestures.size() - 1) {
+            long w = waitBefore(i);
+            long delta = end(gestures.get(i - 1)) + w - gestures.get(i + 1).start;
+            for (int j = i + 1; j < gestures.size(); j++) gestures.get(j).start += delta;
+        }
+        gestures.remove(i);
+    }
+
+    /** Shortens every pause longer than {@code over} ms to {@code to} ms. Returns how many changed. */
+    public int compressWaits(long over, long to) {
+        int n = 0;
+        for (int i = 1; i < gestures.size(); i++) {
+            if (waitBefore(i) > over) {
+                setWaitBefore(i, to);
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Short Korean description: 탭 / 길게 누르기 / 스와이프 / N손가락. */
+    public static String kind(Gesture g, float slopPx) {
+        if (g.strokes.size() > 1) return g.strokes.size() + "손가락";
+        if (g.strokes.isEmpty()) return "동작";
+        Stroke s = g.strokes.get(0);
+        float max = 0;
+        for (int i = 1; i < s.xs.length; i++) {
+            max = Math.max(max, (float) Math.hypot(s.xs[i] - s.xs[0], s.ys[i] - s.ys[0]));
+        }
+        if (max > slopPx) return "스와이프";
+        return s.duration >= 500 ? "길게 누르기" : "탭";
     }
 
     // ---------------------------------------------------------------- gestures
@@ -137,6 +195,8 @@ public class Macro {
         o.put("rp", repeat);
         o.put("sp", speed);
         o.put("ld", loopDelay);
+        if (pkg != null) o.put("pk", pkg);
+        if (appLabel != null) o.put("pl", appLabel);
         JSONArray ga = new JSONArray();
         for (Gesture g : gestures) {
             JSONObject go = new JSONObject();
@@ -170,6 +230,8 @@ public class Macro {
         m.repeat = o.optInt("rp", 0);
         m.speed = o.optInt("sp", 100);
         m.loopDelay = o.optInt("ld", 300);
+        m.pkg = o.has("pk") ? o.getString("pk") : null;
+        m.appLabel = o.has("pl") ? o.getString("pl") : null;
         JSONArray ga = o.getJSONArray("g");
         for (int i = 0; i < ga.length(); i++) {
             JSONObject go = ga.getJSONObject(i);

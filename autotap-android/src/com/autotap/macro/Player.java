@@ -16,6 +16,22 @@ public class Player {
         void onPlayProgress(int loop, int repeats, int index, int count);
         void onPlayDispatch(Macro.Gesture g, float speed);
         void onPlayFinished(String message);
+
+        /** Playback is waiting because the macro's app is not on screen (true) or goes on (false). */
+        void onPlayPaused(boolean paused);
+    }
+
+    /** Asked before every gesture; while it says no, playback waits. */
+    public interface Gate {
+        boolean canRun();
+    }
+
+    private static final long GATE_POLL_MS = 300;
+    private Gate gate;
+    private long pausedAt = -1;
+
+    public void setGate(Gate g) {
+        gate = g;
     }
 
     private final AccessibilityService svc;
@@ -49,6 +65,7 @@ public class Player {
         index = 0;
         loop = 0;
         loopStart = SystemClock.uptimeMillis();
+        pausedAt = -1;
         running = true;
         token++;
         listener.onPlayProgress(loop, repeats, index, macro.gestures.size());
@@ -86,6 +103,21 @@ public class Player {
         @Override
         public void run() {
             if (!running) return;
+            long now = SystemClock.uptimeMillis();
+            if (gate != null && !gate.canRun()) {
+                if (pausedAt < 0) {
+                    pausedAt = now;
+                    listener.onPlayPaused(true);
+                }
+                h.postDelayed(this, GATE_POLL_MS);
+                return;
+            }
+            if (pausedAt >= 0) {
+                // back in the app: carry on with the original rhythm, shifted by the pause
+                loopStart += now - pausedAt;
+                pausedAt = -1;
+                listener.onPlayPaused(false);
+            }
             final Macro.Gesture g = macro.gestures.get(index);
             GestureDescription gd;
             try {

@@ -63,6 +63,14 @@ public class TapService extends AccessibilityService implements
     private CaptureGrid grid;
     private TouchAssembler assembler;
 
+    // app guard: macros only run while their app is on screen
+    static final String SYSTEM_UI = "#system";
+    private final java.util.HashMap<Integer, String> windowPkgs = new java.util.HashMap<>();
+    private String fgCache;
+    private long fgAt;
+    private final java.util.HashMap<String, Integer> recApps = new java.util.HashMap<>();
+    private String runPkg;
+
     // touch indicator
     private TouchIndicator indicator;
     private WindowManager.LayoutParams indLp;
@@ -86,6 +94,14 @@ public class TapService extends AccessibilityService implements
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         player = new Player(this, this);
         clicker = new AutoClicker(this, this);
+        Player.Gate gate = new Player.Gate() {
+            @Override
+            public boolean canRun() {
+                return appAllowed(runPkg);
+            }
+        };
+        player.setGate(gate);
+        clicker.setGate(gate);
         mode = Prefs.getInt(this, Prefs.MODE) == 1 ? 1 : 0;
         bar = new FloatingBar(this, wm, this);
         bar.setMode(mode);
@@ -453,6 +469,7 @@ public class TapService extends AccessibilityService implements
         hidePicker();
         recMacro = new Macro();
         recStart = SystemClock.uptimeMillis();
+        recApps.clear();
         Point s = screen();
         rec = new RecordOverlay(this, this);
         geo.set(s.x, s.y, wm.getDefaultDisplay().getRotation());
@@ -558,6 +575,11 @@ public class TapService extends AccessibilityService implements
             toast("녹화된 동작이 없습니다");
             return;
         }
+        // remember the app, unless the recording went through several apps on purpose
+        if (recApps.size() == 1) {
+            m.pkg = recApps.keySet().iterator().next();
+            m.appLabel = appLabel(m.pkg);
+        }
         List<Macro> list = Macro.loadAll(this);
         int n = list.size() + 1;
         String name;
@@ -581,6 +603,11 @@ public class TapService extends AccessibilityService implements
     @Override
     public void onGestureRecorded(RecordOverlay.RecGesture r) {
         if (recMacro == null || r.strokes.isEmpty()) return;
+        String app = foregroundApp(true);
+        if (app != null && !app.equals(SYSTEM_UI) && !app.equals(getPackageName())) {
+            Integer c = recApps.get(app);
+            recApps.put(app, c == null ? 1 : c + 1);
+        }
         Macro.Gesture g = new Macro.Gesture();
         g.start = Math.max(0, r.down - recStart);
         for (RecordOverlay.RecStroke rs : r.strokes) {
@@ -735,6 +762,10 @@ public class TapService extends AccessibilityService implements
             return;
         }
         setState(FloatingBar.PLAYING);
+        runPkg = m.pkg != null ? m.pkg : usableApp(foregroundApp(true));
+        if (runPkg != null && !appAllowed(runPkg)) {
+            toast("'" + (m.appLabel != null ? m.appLabel : appLabel(runPkg)) + "' 화면에서만 재생됩니다. 앱을 열면 시작합니다");
+        }
         launch(new Runnable() {
             @Override
             public void run() {
@@ -799,6 +830,7 @@ public class TapService extends AccessibilityService implements
             setTouchable(targets.get(i), targetLps.get(i), false);
         }
         setState(FloatingBar.CLICKING);
+        runPkg = usableApp(foregroundApp(true));
         final List<PointF> fpts = pts;
         launch(new Runnable() {
             @Override
@@ -930,6 +962,88 @@ public class TapService extends AccessibilityService implements
     public void onPlayProgress(int loop, int repeats, int index, int count) {
         bar.setStatus("▶ " + (loop + 1) + "/" + (repeats > 0 ? String.valueOf(repeats) : "∞")
                 + "회\n" + (index + 1) + "/" + count);
+    }
+
+    @Override
+    public void onPlayPaused(boolean paused) {
+        if (paused) bar.setStatus("⏸ 대기\n앱 밖");
+        else bar.setStatus("▶");
+    }
+
+    @Override
+    public void onClickPaused(boolean paused) {
+        if (paused) bar.setStatus("⏸ 대기\n앱 밖");
+        else bar.setStatus("⚡");
+    }
+
+    // ================================================================ app guard
+
+    private static String usableApp(String pkg) {
+        return pkg == null || pkg.equals(SYSTEM_UI) ? null : pkg;
+    }
+
+    /** True if nothing should stop a macro meant for {@code pkg} from running right now. */
+    boolean appAllowed(String pkg) {
+        if (pkg == null || !Prefs.flag(this, Prefs.APP_GUARD, true)) return true;
+        String fg = foregroundApp(false);
+        return fg == null || fg.equals(pkg); // unknown -> don't block
+    }
+
+    /**
+     * Package of the app on screen, {@link #SYSTEM_UI} when a system panel (notification shade,
+     * recents, lock screen) covers most of the screen, or null when it can't be told.
+     */
+    String foregroundApp(boolean fresh) {
+        long now = SystemClock.uptimeMillis();
+        if (!fresh && now - fgAt < 250) return fgCache;
+        fgAt = now;
+        fgCache = null;
+        List<android.view.accessibility.AccessibilityWindowInfo> ws;
+        try {
+            ws = getWindows();
+        } catch (RuntimeException e) {
+            return null;
+        }
+        if (ws == null || ws.isEmpty()) return null;
+        android.view.accessibility.AccessibilityWindowInfo top = null;
+        for (android.view.accessibility.AccessibilityWindowInfo w : ws) {
+            if (w.getType() == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION
+                    && (top == null || w.getLayer() > top.getLayer())) top = w;
+        }
+        Point s = screen();
+        android.graphics.Rect r = new android.graphics.Rect();
+        for (android.view.accessibility.AccessibilityWindowInfo w : ws) {
+            if (w.getType() != android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM) continue;
+            if (top != null && w.getLayer() < top.getLayer()) continue;
+            w.getBoundsInScreen(r);
+            if ((long) r.width() * r.height() > (long) s.x * s.y * 6 / 10) {
+                fgCache = SYSTEM_UI;
+                return fgCache;
+            }
+        }
+        if (top == null) return null;
+        String pkg = windowPkgs.get(top.getId());
+        if (pkg == null) {
+            try {
+                android.view.accessibility.AccessibilityNodeInfo root = top.getRoot();
+                if (root != null && root.getPackageName() != null) pkg = root.getPackageName().toString();
+            } catch (RuntimeException ignored) {
+            }
+            if (pkg == null) return null;
+            if (windowPkgs.size() > 64) windowPkgs.clear();
+            windowPkgs.put(top.getId(), pkg);
+        }
+        fgCache = pkg;
+        return pkg;
+    }
+
+    String appLabel(String pkg) {
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
+        } catch (Exception e) {
+            return pkg;
+        }
     }
 
     @Override

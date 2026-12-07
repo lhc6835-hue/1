@@ -17,6 +17,15 @@ public class AutoClicker {
         void onClickProgress(long clicks, int cycle, int cycles);
         void onClickDispatch(Macro.Gesture g);
         void onClickFinished(String message);
+
+        void onClickPaused(boolean paused);
+    }
+
+    private Player.Gate gate;
+    private boolean paused;
+
+    public void setGate(Player.Gate g) {
+        gate = g;
     }
 
     private final AccessibilityService svc;
@@ -51,6 +60,7 @@ public class AutoClicker {
         index = 0;
         clicks = 0;
         lastStart = -1;
+        paused = false;
         running = true;
         token++;
         listener.onClickProgress(clicks, cycle, cycles);
@@ -83,6 +93,18 @@ public class AutoClicker {
         @Override
         public void run() {
             if (!running) return;
+            if (gate != null && !gate.canRun()) {
+                if (!paused) {
+                    paused = true;
+                    listener.onClickPaused(true);
+                }
+                h.postDelayed(this, 300);
+                return;
+            }
+            if (paused) {
+                paused = false;
+                listener.onClickPaused(false);
+            }
             PointF p = points.get(index);
             lastStart = SystemClock.uptimeMillis();
             final int t = token;

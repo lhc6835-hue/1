@@ -33,6 +33,7 @@ public final class Prefs {
     public static final String LIVE_FORWARD = "live_forward";
     public static final String LIVE_BROKEN = "live_broken";
     public static final String USE_SHIZUKU = "use_shizuku";         // passive recording when available
+    public static final String APP_GUARD = "app_guard";             // pause when the macro's app leaves the screen
     public static final String MODE = "mode";                       // 0 macro, 1 auto click
 
     public static SharedPreferences sp(Context c) {

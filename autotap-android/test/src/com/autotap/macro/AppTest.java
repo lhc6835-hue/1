@@ -242,4 +242,101 @@ public class AppTest {
         g.strokes.add(s);
         return g;
     }
+
+    private static Macro.Gesture tapAt(long start, float x, float y, long dur) {
+        Macro.Gesture g = new Macro.Gesture();
+        g.start = start;
+        Macro.Stroke s = new Macro.Stroke();
+        s.duration = dur;
+        s.xs = new float[]{x};
+        s.ys = new float[]{y};
+        s.ts = new long[]{0};
+        g.strokes.add(s);
+        return g;
+    }
+
+    @Test
+    public void editingKeepsTheRhythm() {
+        Macro m = new Macro();
+        m.gestures.add(tapAt(0, 100, 100, 50));      // ends 50
+        m.gestures.add(tapAt(2050, 200, 200, 50));   // wait 2000, ends 2100
+        m.gestures.add(tapAt(2400, 300, 300, 50));   // wait 300, ends 2450
+        m.gestures.add(tapAt(9450, 400, 400, 50));   // wait 7000
+        assertEquals(2000, m.waitBefore(1));
+        assertEquals(300, m.waitBefore(2));
+        assertEquals(7000, m.waitBefore(3));
+
+        m.setWaitBefore(1, 500);
+        assertEquals(500, m.waitBefore(1));
+        assertEquals(300, m.waitBefore(2));            // later pauses unchanged
+        assertEquals(7000, m.waitBefore(3));
+
+        m.removeGesture(2);                            // the mistaken tap
+        assertEquals(3, m.gestures.size());
+        assertEquals(300, m.waitBefore(2));            // the pause before it is kept
+
+        assertEquals(1, m.compressWaits(400, 250));
+        assertEquals(250, m.waitBefore(1));
+        assertEquals(300, m.waitBefore(2));
+        assertEquals("탭", Macro.kind(m.gestures.get(0), 30));
+    }
+
+    @Test
+    public void playerWaitsWhileGateIsClosed() throws Exception {
+        TapService svc = Robolectric.setupService(TapService.class);
+        final boolean[] open = {false};
+        final List<String> events = new java.util.ArrayList<>();
+        Player p = new Player(svc, new Player.Listener() {
+            public void onPlayProgress(int loop, int repeats, int index, int count) {}
+            public void onPlayDispatch(Macro.Gesture g, float speed) { events.add("dispatch"); }
+            public void onPlayFinished(String message) { events.add("finished"); }
+            public void onPlayPaused(boolean paused) { events.add(paused ? "paused" : "resumed"); }
+        });
+        p.setGate(new Player.Gate() {
+            public boolean canRun() { return open[0]; }
+        });
+        Macro m = new Macro();
+        m.gestures.add(tapAt(0, 100, 100, 50));
+        p.start(m, 1f, 1, 0);
+        ShadowLooper.idleMainLooper(2000);
+        assertEquals("[paused]", events.toString());
+        open[0] = true;
+        ShadowLooper.idleMainLooper(2000);
+        System.out.println("gate events: " + events);
+        assertEquals("resumed", events.get(1));
+        p.stop(null);
+    }
+
+    @Test
+    public void editorScreen() throws Exception {
+        android.content.Context ctx = RuntimeEnvironment.application;
+        Macro m = new Macro();
+        m.id = "e1"; m.name = "편집 테스트"; m.created = 1;
+        m.pkg = "com.kakao.talk"; m.appLabel = "카카오톡";
+        m.gestures.add(tapAt(0, 100, 1800, 50));
+        m.gestures.add(tapAt(5050, 500, 900, 60));
+        m.gestures.add(tapAt(5300, 900, 300, 700));
+        List<Macro> list = new java.util.ArrayList<>();
+        list.add(m);
+        Macro.saveAll(ctx, list);
+        android.content.Intent it = new android.content.Intent(ctx, EditorActivity.class).putExtra(EditorActivity.EXTRA_ID, "e1");
+        ActivityController<EditorActivity> c = Robolectric.buildActivity(EditorActivity.class, it).setup();
+        StringBuilder sb = new StringBuilder();
+        dump(c.get().getWindow().getDecorView(), 0, sb);
+        System.out.println("=== EDITOR ===\n" + sb);
+        assertTrue(sb.toString().contains("카카오톡"));
+        assertTrue(sb.toString().contains("대기 5.0초") || sb.toString().contains("대기 5초"));
+
+        Method compress = EditorActivity.class.getDeclaredMethod("snapshot");
+        compress.setAccessible(true);
+        Macro work = (Macro) field(c.get(), "m");
+        compress.invoke(c.get());
+        work.compressWaits(3000, 1000);
+        Method save = EditorActivity.class.getDeclaredMethod("save");
+        save.setAccessible(true);
+        save.invoke(c.get());
+        Macro back = Macro.loadAll(ctx).get(0);
+        assertEquals(1000, back.waitBefore(1));
+        assertEquals("com.kakao.talk", back.pkg);
+    }
 }

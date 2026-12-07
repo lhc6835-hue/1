@@ -584,6 +584,7 @@ public class MainActivity extends Activity implements Shz.Listener {
             meta.append(" · ").append(Ui.formatTimes(m.repeat));
             if (m.speed != 100) meta.append(" · ").append(format(m.speed, FMT_SPEED));
         }
+        if (m.appLabel != null) meta.append(" · ").append(m.appLabel);
         meta.append(" · ").append(fmt.format(new Date(m.created)));
         LinearLayout col = titles(m.name, meta.toString(), Ui.TEXT);
         col.setPadding(dp(10), 0, 0, 0);
@@ -605,6 +606,7 @@ public class MainActivity extends Activity implements Shz.Listener {
     private void macroMenu(View anchor, final Macro m) {
         PopupMenu pm = new PopupMenu(this, anchor);
         Menu menu = pm.getMenu();
+        menu.add(0, 5, 0, "편집");
         menu.add(0, 1, 0, "재생 설정");
         menu.add(0, 2, 1, "이름 변경");
         menu.add(0, 3, 2, "복제");
@@ -613,6 +615,10 @@ public class MainActivity extends Activity implements Shz.Listener {
             @Override
             public boolean onMenuItemClick(MenuItem item) {
                 switch (item.getItemId()) {
+                    case 5:
+                        startActivity(new Intent(MainActivity.this, EditorActivity.class)
+                                .putExtra(EditorActivity.EXTRA_ID, m.id));
+                        break;
                     case 1:
                         macroSettings(m);
                         break;
@@ -826,6 +832,8 @@ public class MainActivity extends Activity implements Shz.Listener {
                 new int[]{0, 1, 2, 3, 5, 10}, FMT_SEC, 0, 60, null));
         addRow(play, prefRow("자동 정지", "설정한 시간이 지나면 멈춥니다", Prefs.AUTO_STOP,
                 new int[]{0, 1, 5, 10, 30, 60, 120}, FMT_MIN, 0, 1440, null));
+        addRow(play, flagRow("다른 앱에서는 멈춤", "녹화한 앱이 화면에서 사라지면 일시정지하고, 돌아오면 이어서 합니다",
+                Prefs.APP_GUARD, true, null));
         addRow(play, flagRow("볼륨 ↓ 로 정지", null, Prefs.VOLUME_STOP, true, null));
         addRow(play, flagRow("터치 위치 표시", "재생·클릭하는 곳에 표시가 나타납니다", Prefs.SHOW_TOUCHES, true, null));
 
@@ -859,7 +867,7 @@ public class MainActivity extends Activity implements Shz.Listener {
                 usage();
             }
         }));
-        addRow(info, valueRow("버전", null, "1.4", null));
+        addRow(info, valueRow("버전", null, "1.5", null));
         note("인터넷 권한이 없고, 모든 데이터는 이 기기에만 저장됩니다.");
     }
 
@@ -919,7 +927,9 @@ public class MainActivity extends Activity implements Shz.Listener {
                 .setMessage("매크로\n"
                         + "• ● 를 누르면 녹화가 시작됩니다. 평소처럼 조작한 뒤 ■ 로 끝내면 저장됩니다.\n"
                         + "• ▶ 를 누르면 녹화한 순서와 타이밍 그대로 재생합니다.\n"
-                        + "• 매크로별 반복 횟수와 속도는 매크로 탭의 ⋮ → 재생 설정에서 바꿉니다.\n\n"
+                        + "• 매크로별 반복 횟수와 속도는 매크로 탭의 ⋮ → 재생 설정에서 바꿉니다.\n"
+                        + "• ⋮ → 편집에서 잘못 누른 동작을 지우거나 대기 시간을 바꿀 수 있습니다.\n"
+                        + "• 녹화한 앱이 화면에서 사라지면(전화, 알림창, 다른 앱) 재생이 잠시 멈추고, 돌아오면 이어서 합니다.\n\n"
                         + "오토클릭\n"
                         + "• ⇄ 로 모드를 바꾸고 ＋ 로 타겟을 추가합니다.\n"
                         + "• 타겟을 원하는 위치에 놓고 ▶ 를 누르면 번호 순서대로 누릅니다.\n\n"
