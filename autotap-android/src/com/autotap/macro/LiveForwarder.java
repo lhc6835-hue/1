@@ -21,15 +21,18 @@ import java.util.LinkedHashMap;
  *  - a continuation must continue every stroke that is still down and cannot add new ones, so when
  *    another finger lands, all fingers are restarted together as one new gesture.
  *
- * The overlay must be untouchable at the moment a new injected pointer goes down (otherwise the
- * injected touch would land on the overlay itself). Fingers already on the overlay keep sending
- * their events to it, so the overlay is made untouchable only briefly around each new finger.
+ * The capture layer must not catch the spot where a new injected pointer goes down (otherwise the
+ * injected touch would land on the layer itself). Only the spots being pressed are opened, and only
+ * until the injected pointer is down; fingers already on the layer keep sending their events to it.
  */
 public class LiveForwarder {
 
     public interface Host {
-        /** Makes the record overlay (un)touchable. */
-        void setCaptureTouchable(boolean touchable);
+        /** Stop catching touches at this screen point (an injected pointer is about to go down there). */
+        void openCapture(float x, float y);
+
+        /** Catch touches everywhere again. */
+        void closeCapture();
 
         /** AccessibilityService.dispatchGesture (kept behind an interface so it can be tested). */
         boolean dispatch(GestureDescription g, AccessibilityService.GestureResultCallback cb, Handler h);
@@ -37,6 +40,7 @@ public class LiveForwarder {
 
     private static final long WINDOW_SETTLE_MS = 24;  // time for the window flag change to reach input
     private static final long SEGMENT_MS = 16;
+    private static final long FIRST_SEGMENT_MS = 8;   // short, so the opened spot closes again quickly
     private static final int MAX_POINTS_PER_SEGMENT = 12;
 
     private static class Finger {
@@ -75,8 +79,23 @@ public class LiveForwarder {
         h.removeCallbacks(flushRunnable);
         if (untouchableSince >= 0) {
             untouchableSince = -1;
-            host.setCaptureTouchable(true);
+            host.closeCapture();
         }
+    }
+
+    /**
+     * Opens the capture layer wherever a pointer is about to be (re)pressed: the new fingers, and the
+     * fingers that are already down, because adding a finger restarts all of them.
+     */
+    private void openForPress() {
+        for (Finger f : fingers.values()) {
+            if (f.last == null) {
+                if (!f.pending.isEmpty()) host.openCapture(f.pending.get(0)[0], f.pending.get(0)[1]);
+            } else if (!f.ended) {
+                host.openCapture(f.lx, f.ly);
+            }
+        }
+        untouchableSince = SystemClock.uptimeMillis();
     }
 
     private static float px(float v) {
@@ -87,10 +106,7 @@ public class LiveForwarder {
         Finger f = new Finger();
         f.pending.add(new float[]{px(x), px(y)});
         fingers.put(pid, f);
-        if (untouchableSince < 0) {
-            untouchableSince = SystemClock.uptimeMillis();
-            host.setCaptureTouchable(false);
-        }
+        openForPress();
         queueFlush();
     }
 
@@ -134,13 +150,13 @@ public class LiveForwarder {
     private void flush() {
         if (inFlight || fingers.isEmpty()) return;
         // a new finger needs the overlay to be out of the way first
-        if (hasNewFinger() && untouchableSince < 0) {
-            untouchableSince = SystemClock.uptimeMillis();
-            host.setCaptureTouchable(false);
+        boolean restart = hasNewFinger();
+        if (restart && untouchableSince < 0) {
+            openForPress();
             queueFlush();
             return;
         }
-        if (hasNewFinger()) {
+        if (restart) {
             // new strokes cannot join a continuing gesture: restart every finger that is down
             Iterator<Finger> it = fingers.values().iterator();
             while (it.hasNext()) {
@@ -155,7 +171,7 @@ public class LiveForwarder {
             }
         }
         long now = SystemClock.uptimeMillis();
-        long dur = Math.max(1, Math.min(SEGMENT_MS, now - lastSend));
+        long dur = Math.max(1, Math.min(restart ? FIRST_SEGMENT_MS : SEGMENT_MS, now - lastSend));
         GestureDescription.Builder b = new GestureDescription.Builder();
         int max = GestureDescription.getMaxStrokeCount();
         final ArrayList<Finger> sent = new ArrayList<>();
@@ -251,6 +267,7 @@ public class LiveForwarder {
                     f.pending.add(0, new float[]{f.lx, f.ly});
                 }
             }
+            if (hasNewFinger()) openForPress();
         } else {
             failures = 0;
             for (int i = 0; i < sent.size(); i++) sent.get(i).last = strokes.get(i);
@@ -263,7 +280,7 @@ public class LiveForwarder {
         // injected pointers are now pinned to the app; let the overlay catch new fingers again
         if ((includedNew || fingers.isEmpty()) && !hasNewFinger() && untouchableSince >= 0) {
             untouchableSince = -1;
-            host.setCaptureTouchable(true);
+            host.closeCapture();
         }
         if (!fingers.isEmpty()) {
             boolean pending = false;

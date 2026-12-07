@@ -39,9 +39,17 @@ public class LiveForwarderTest {
         final List<String> log = new ArrayList<>();
         int dispatches, restarts, rejected;
 
+        final List<String> opened = new ArrayList<>();
+
         @Override
-        public void setCaptureTouchable(boolean t) {
-            touchable.add(t);
+        public void openCapture(float x, float y) {
+            touchable.add(false);
+            opened.add((int) x + "," + (int) y);
+        }
+
+        @Override
+        public void closeCapture() {
+            touchable.add(true);
         }
 
         @Override
@@ -165,6 +173,9 @@ public class LiveForwarderTest {
         print("two fingers");
         assertEquals(0, svc.rejected);
         assertEquals("one restart when the 2nd finger lands", 1, svc.restarts);
+        System.out.println("opened spots: " + svc.opened);
+        assertTrue("new finger's spot opened", svc.opened.contains("900,700"));
+        assertTrue("held finger's spot opened for its re-press", svc.opened.contains("120,790"));
         assertTrue(svc.live.isEmpty());
         assertEquals(Boolean.TRUE, touchable.get(touchable.size() - 1));
     }

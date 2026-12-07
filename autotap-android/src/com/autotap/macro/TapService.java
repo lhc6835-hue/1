@@ -59,6 +59,9 @@ public class TapService extends AccessibilityService implements
     private TouchSniffer sniffer;
     private final TouchSniffer.Geometry geo = new TouchSniffer.Geometry();
     private boolean sniffing;
+    // capture without Shizuku: a grid of small catch windows (see CaptureGrid)
+    private CaptureGrid grid;
+    private TouchAssembler assembler;
 
     // touch indicator
     private TouchIndicator indicator;
@@ -138,6 +141,12 @@ public class TapService extends AccessibilityService implements
             recLp.width = s.x;
             recLp.height = s.y;
             wm.updateViewLayout(rec, recLp);
+            if (grid != null && grid.isShown()) {
+                if (live != null) live.reset();
+                assembler.reset();
+                grid.show(s.x, s.y);
+                if (bar != null) bar.bringToFront();
+            }
         }
         if (indicator != null) {
             indLp.width = s.x;
@@ -448,16 +457,25 @@ public class TapService extends AccessibilityService implements
         rec = new RecordOverlay(this, this);
         geo.set(s.x, s.y, wm.getDefaultDisplay().getRotation());
         sniffing = Prefs.flag(this, Prefs.USE_SHIZUKU, true) && Shz.ready();
-        // With Shizuku the overlay is only a picture frame: touches go straight to the app.
-        recLp = params(s.x, s.y, !sniffing);
+        // The overlay only draws the red frame; touches are caught by the grid (or read via Shizuku).
+        recLp = params(s.x, s.y, false);
         liveActive = !sniffing && Prefs.liveForward(this);
+        if (assembler == null) assembler = new TouchAssembler(this);
+        assembler.reset();
+        if (grid == null) grid = new CaptureGrid(this, wm, assembler);
         if (live == null) {
             live = new LiveForwarder(h, new LiveForwarder.Host() {
                 @Override
-                public void setCaptureTouchable(boolean touchable) {
+                public void openCapture(float x, float y) {
                     if (rec == null) return;
-                    if (!touchable) untouchableAt = SystemClock.uptimeMillis();
-                    setTouchable(rec, recLp, touchable);
+                    untouchableAt = SystemClock.uptimeMillis();
+                    grid.open(x, y);
+                }
+
+                @Override
+                public void closeCapture() {
+                    if (rec == null) return;
+                    grid.closeAll();
                 }
 
                 @Override
@@ -471,6 +489,8 @@ public class TapService extends AccessibilityService implements
         if (sniffing) {
             if (sniffer == null) sniffer = new TouchSniffer(h, geo, this);
             sniffer.start();
+        } else {
+            grid.show(s.x, s.y);
         }
         bar.bringToFront();
         setState(FloatingBar.RECORDING);
@@ -517,6 +537,8 @@ public class TapService extends AccessibilityService implements
         forwardToken++;
         if (sniffer != null) sniffer.stop();
         sniffing = false;
+        if (grid != null) grid.hide();
+        if (assembler != null) assembler.reset();
         if (live != null) live.reset();
         if (rec != null) {
             try {
@@ -620,7 +642,9 @@ public class TapService extends AccessibilityService implements
         sniffing = false;
         liveActive = Prefs.liveForward(this);
         if (live != null) live.reset();
-        setTouchable(rec, recLp, true);
+        assembler.reset();
+        Point s = screen();
+        grid.show(s.x, s.y);
         bar.bringToFront();
         toast(message + " · 기본 방식으로 녹화합니다");
     }
@@ -629,6 +653,7 @@ public class TapService extends AccessibilityService implements
 
     @Override
     public void onFingerDown(int pointerId, float x, float y) {
+        if (rec != null) rec.ripple(x, y);
         if (liveActive) live.down(pointerId, x, y);
     }
 
@@ -670,14 +695,12 @@ public class TapService extends AccessibilityService implements
         }
         if (gd == null || rec == null) return;
         final int token = ++forwardToken;
-        setTouchable(rec, recLp, false);
-        rec.setPassThrough(true);
+        grid.openAll();
         final Runnable restore = new Runnable() {
             @Override
             public void run() {
                 if (token != forwardToken || rec == null) return;
-                setTouchable(rec, recLp, true);
-                rec.setPassThrough(false);
+                grid.closeAll();
             }
         };
         h.postDelayed(new Runnable() {

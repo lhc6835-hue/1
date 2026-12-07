@@ -74,6 +74,8 @@ public class Macro {
 
     // ---------------------------------------------------------------- gestures
 
+    static final long MIN_FAST_PRESS_MS = 16;
+
     /** Turns a recorded gesture into something the accessibility service can inject. */
     public static GestureDescription build(Gesture g, float speed) {
         if (speed <= 0) speed = 1f;
@@ -95,6 +97,8 @@ public class Macro {
             }
             long off = (long) (s.offset / speed);
             long dur = Math.max(1, (long) (s.duration / speed));
+            // when sped up, keep presses long enough for the app to notice them (about one frame)
+            if (speed > 1f) dur = Math.max(dur, Math.min(s.duration, MIN_FAST_PRESS_MS));
             if (off >= maxDur - 1) continue;
             if (off + dur > maxDur) dur = maxDur - off;
             b.addStroke(new GestureDescription.StrokeDescription(p, off, dur));

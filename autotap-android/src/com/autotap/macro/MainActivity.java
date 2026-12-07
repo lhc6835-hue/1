@@ -668,7 +668,7 @@ public class MainActivity extends Activity implements Shz.Listener {
                                         }
                                     });
                         } else if (which == 1) {
-                            pickInt("재생 속도", m.speed, new int[]{25, 50, 75, 100, 125, 150, 200, 300}, FMT_SPEED, 10, 500,
+                            pickInt("재생 속도", m.speed, new int[]{25, 50, 75, 100, 125, 150, 200, 300, 400, 500}, FMT_SPEED, 10, 500,
                                     new IntSink() {
                                         @Override
                                         public void set(final int v) {
@@ -859,7 +859,7 @@ public class MainActivity extends Activity implements Shz.Listener {
                 usage();
             }
         }));
-        addRow(info, valueRow("버전", null, "1.3", null));
+        addRow(info, valueRow("버전", null, "1.4", null));
         note("인터넷 권한이 없고, 모든 데이터는 이 기기에만 저장됩니다.");
     }
 
