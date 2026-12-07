@@ -23,6 +23,7 @@ public final class Prefs {
     public static final String TARGETS = "targets";
     public static final String BAR_X = "bar_x";
     public static final String BAR_Y = "bar_y";
+    public static final String BAR_SIDE = "bar_side";               // 0 left, 1 right
     public static final String MODE = "mode";                       // 0 macro, 1 auto click
 
     public static SharedPreferences sp(Context c) {

@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
         autoSettings();
         extras();
         help();
-        TextView foot = Ui.text(this, "인터넷 권한 없음 · 모든 데이터는 이 기기에만 저장돼요 · v1.0", 11, 0xFF5D6575, false);
+        TextView foot = Ui.text(this, "인터넷 권한 없음 · 모든 데이터는 이 기기에만 저장돼요 · v1.1", 11, 0xFF5D6575, false);
         foot.setGravity(Gravity.CENTER);
         foot.setPadding(0, dp(18), 0, 0);
         content.addView(foot, matchWrap());
@@ -214,7 +214,7 @@ public class MainActivity extends Activity {
             TextView t = Ui.text(this, "준비 완료!", 21, 0xFFFFFFFF, true);
             t.setPadding(0, dp(10), 0, dp(4));
             c.addView(t);
-            c.addView(Ui.text(this, "플로팅 메뉴에서 ● 녹화, ▶ 재생, ⇄ 로 오토클릭 모드를 바꿀 수 있어요.", 13, 0xDDFFFFFF, false));
+            c.addView(Ui.text(this, "어떤 앱에서든 화면 옆 메뉴바의 ● 로 바로 녹화하고 ▶ 로 재생하세요. ⇄ 를 누르면 오토클릭 모드로 바뀌어요.", 13, 0xDDFFFFFF, false));
             final boolean shown = svc.isBarShown();
             TextView b = button(shown ? "플로팅 메뉴 숨기기" : "플로팅 메뉴 열기",
                     Ui.round(shown ? 0x33FFFFFF : 0xFFFFFFFF, dp(14)), shown ? 0xFFFFFFFF : 0xFF3D2BB0,
@@ -291,7 +291,7 @@ public class MainActivity extends Activity {
             TextView t = Ui.text(this, "아직 녹화한 매크로가 없어요", 15, Ui.TEXT, true);
             t.setPadding(0, dp(12), 0, dp(4));
             c.addView(t);
-            TextView s = Ui.text(this, "플로팅 메뉴의 ● 를 누르고 원하는 동작을 한 뒤\n■ 를 누르면 여기에 저장돼요.", 13, Ui.SUB, false);
+            TextView s = Ui.text(this, "화면 옆 메뉴바의 ● 를 누르고 원하는 동작을 한 뒤\n■ 를 누르면 여기에 저장돼요.", 13, Ui.SUB, false);
             s.setGravity(Gravity.CENTER);
             c.addView(s);
             return;
@@ -513,18 +513,18 @@ public class MainActivity extends Activity {
         LinearLayout c = card();
         c.setPadding(dp(16), dp(10), dp(16), dp(14));
         helpBlock(c, "매크로 녹화하기", new String[]{
-                "플로팅 메뉴의 ● 를 누르면 화면 테두리가 빨갛게 바뀌며 녹화가 시작돼요.",
+                "게임이나 앱을 켠 상태에서 화면 옆 메뉴바의 ● 를 누르면, 화면 테두리가 빨갛게 바뀌며 녹화가 시작돼요.",
                 "반복하고 싶은 동작(탭, 길게 누르기, 스와이프, 두 손가락)을 평소처럼 하세요. 입력은 그대로 앱에 전달돼요.",
                 "■ 를 누르면 저장돼요. ▶ 를 누르면 같은 순서, 같은 타이밍으로 따라 해요."
         });
         helpBlock(c, "오토클릭", new String[]{
-                "메뉴의 '매크로 ⇄' 를 눌러 오토클릭 모드로 바꾸세요.",
+                "메뉴바의 '매크로 ⇄' 를 눌러 오토클릭 모드로 바꾸세요.",
                 "＋ 로 타겟을 추가하고, 누를 위치로 끌어다 놓으세요.",
                 "▶ 를 누르면 번호 순서대로 클릭해요."
         });
         helpBlock(c, "알아 두면 좋아요", new String[]{
                 "실행 중엔 볼륨 ↓ 키로도 바로 멈출 수 있어요.",
-                "메뉴 왼쪽 점 6개를 끌면 옮겨지고, 한 번 누르면 작은 동그라미로 접혀요.",
+                "메뉴바 맨 위 손잡이(점 6개)를 끌면 위아래·좌우로 옮겨지고, 놓으면 가까운 가장자리에 붙어요. 한 번 누르면 작은 탭으로 접혀요.",
                 "재생할 위치에 메뉴가 겹치지 않게 옮겨 두세요.",
                 "녹화 중 아주 빠른 연속 탭은 일부 빠질 수 있어요. 조금 천천히 입력하면 정확해요.",
                 "온라인 게임은 매크로 사용 시 제재될 수 있으니 주의하세요."

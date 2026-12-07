@@ -215,9 +215,9 @@ public class TapService extends AccessibilityService implements
         if (mode == 0) {
             List<Macro> list = Macro.loadAll(this);
             Macro m = Macro.findActive(this, list);
-            bar.setStatus(m == null ? "녹화한 매크로 없음" : m.name + " · " + m.gestures.size() + "동작");
+            bar.setStatus(m == null ? "녹화한\n매크로\n없음" : m.name + "\n" + m.gestures.size() + "동작");
         } else {
-            bar.setStatus(targets.isEmpty() ? "＋로 타겟 추가" : "타겟 " + targets.size() + "개");
+            bar.setStatus(targets.isEmpty() ? "＋로\n타겟\n추가" : "타겟\n" + targets.size() + "개");
         }
     }
 
@@ -276,7 +276,7 @@ public class TapService extends AccessibilityService implements
         public void run() {
             if (state != FloatingBar.RECORDING) return;
             bar.setStatus("● " + Ui.formatClock(SystemClock.uptimeMillis() - recStart)
-                    + " · " + recMacro.gestures.size() + "동작");
+                    + "\n" + recMacro.gestures.size() + "동작");
             h.postDelayed(this, 500);
         }
     };
@@ -623,7 +623,7 @@ public class TapService extends AccessibilityService implements
     @Override
     public void onPlayProgress(int loop, int repeats, int index, int count) {
         bar.setStatus("▶ " + (loop + 1) + "/" + (repeats > 0 ? String.valueOf(repeats) : "∞")
-                + "회 · " + (index + 1) + "/" + count);
+                + "회\n" + (index + 1) + "/" + count);
     }
 
     @Override
@@ -640,7 +640,7 @@ public class TapService extends AccessibilityService implements
 
     @Override
     public void onClickProgress(long clicks, int cycle, int cycles) {
-        bar.setStatus("⚡ " + clicks + "번" + (cycles > 0 ? " · " + Math.min(cycle + 1, cycles) + "/" + cycles + "회" : ""));
+        bar.setStatus("⚡" + clicks + "번" + (cycles > 0 ? "\n" + Math.min(cycle + 1, cycles) + "/" + cycles + "회" : ""));
     }
 
     @Override

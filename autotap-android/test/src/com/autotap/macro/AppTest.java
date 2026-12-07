@@ -115,6 +115,27 @@ public class AppTest {
         dump(root, 0, sb);
         System.out.println("=== BAR idle ===\n" + sb);
 
+        // ---- side bar: drag to the left half -> snaps to left edge; tap grip -> folds; tap tab -> unfolds
+        android.view.WindowManager.LayoutParams blp = (android.view.WindowManager.LayoutParams) field(bar, "lp");
+        System.out.println("bar start x=" + blp.x + " y=" + blp.y + " side=" + field(bar, "side"));
+        View grip = ((ViewGroup) field(bar, "bar")).getChildAt(0);
+        long d0 = SystemClock.uptimeMillis();
+        grip.dispatchTouchEvent(ev(d0, d0, MotionEvent.ACTION_DOWN, 10, 10));
+        grip.dispatchTouchEvent(ev(d0, d0 + 20, MotionEvent.ACTION_MOVE, -400, 300));
+        grip.dispatchTouchEvent(ev(d0, d0 + 40, MotionEvent.ACTION_UP, -400, 300));
+        ShadowLooper.idleMainLooper(1000);
+        System.out.println("after drag x=" + blp.x + " y=" + blp.y + " side=" + field(bar, "side"));
+        assertEquals(0, field(bar, "side"));
+        assertEquals(0, blp.x);
+        grip.dispatchTouchEvent(ev(d0, d0 + 100, MotionEvent.ACTION_DOWN, 10, 10));
+        grip.dispatchTouchEvent(ev(d0, d0 + 150, MotionEvent.ACTION_UP, 10, 10));
+        assertEquals(true, field(bar, "collapsed"));
+        View tab = (View) field(bar, "tab");
+        tab.dispatchTouchEvent(ev(d0, d0 + 200, MotionEvent.ACTION_DOWN, 5, 5));
+        tab.dispatchTouchEvent(ev(d0, d0 + 250, MotionEvent.ACTION_UP, 5, 5));
+        assertEquals(false, field(bar, "collapsed"));
+        System.out.println("fold/unfold ok, saved side=" + Prefs.sp(svc).getInt(Prefs.BAR_SIDE, -1));
+
         // ---- record
         svc.onRecord();
         RecordOverlay rec = (RecordOverlay) field(svc, "rec");

@@ -1,8 +1,11 @@
 package com.autotap.macro;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -10,11 +13,15 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** The draggable floating control bar that lives on top of every app. */
+/**
+ * Vertical side bar that floats over every app. It docks to the left or right
+ * screen edge, snaps there after dragging, and folds into a small edge tab.
+ */
 public class FloatingBar {
 
     public interface Actions {
@@ -32,14 +39,16 @@ public class FloatingBar {
 
     public static final int IDLE = 0, RECORDING = 1, PLAYING = 2, CLICKING = 3;
 
+    private static final int SIDE_LEFT = 0, SIDE_RIGHT = 1;
+
     private final Context c;
     private final WindowManager wm;
     private final Actions actions;
 
     private final FrameLayout root;
     private final LinearLayout bar;
-    private final FrameLayout bubble;
-    private final IconView bubbleIcon;
+    private final FrameLayout tab;
+    private final IconView tabIcon;
     private final LinearLayout buttons;
     private final TextView modeChip;
     private final TextView status;
@@ -47,8 +56,10 @@ public class FloatingBar {
 
     private boolean attached;
     private boolean collapsed;
+    private int side;
     private int state = IDLE;
     private int mode;
+    private ValueAnimator snapAnim;
 
     public FloatingBar(Context ctx, WindowManager wm, Actions a) {
         this.c = ctx;
@@ -67,25 +78,24 @@ public class FloatingBar {
         if (Build.VERSION.SDK_INT >= 28) {
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
-        Point s = screen();
-        lp.x = Prefs.sp(c).getInt(Prefs.BAR_X, dp(10));
-        lp.y = Prefs.sp(c).getInt(Prefs.BAR_Y, s.y / 4);
+        side = Prefs.sp(c).getInt(Prefs.BAR_SIDE, SIDE_RIGHT) == SIDE_LEFT ? SIDE_LEFT : SIDE_RIGHT;
+        lp.y = Prefs.sp(c).getInt(Prefs.BAR_Y, screen().y / 4);
 
         root = new FrameLayout(c);
-        root.setPadding(dp(6), dp(6), dp(6), dp(8));
         root.setClipToPadding(false);
 
-        // ---- expanded bar
+        // ---- expanded vertical bar
         bar = new LinearLayout(c);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(4), dp(5), dp(6), dp(5));
-        bar.setBackground(Ui.roundStroke(0xF2171A21, dp(30), 0xFF323846, dp(1)));
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setGravity(Gravity.CENTER_HORIZONTAL);
+        bar.setPadding(dp(5), dp(2), dp(5), dp(8));
+        bar.setBackground(Ui.roundStroke(0xF2171A21, dp(28), 0xFF323846, dp(1)));
         bar.setElevation(dp(6));
 
         IconView grip = new IconView(c, IconView.GRIP);
         grip.setIconColor(Ui.SUB).setIconScale(0.62f);
-        bar.addView(grip, new LinearLayout.LayoutParams(dp(26), dp(44)));
+        grip.setRotation(90);
+        bar.addView(grip, new LinearLayout.LayoutParams(dp(44), dp(26)));
         grip.setOnTouchListener(new Drag(new Runnable() {
             @Override
             public void run() {
@@ -93,51 +103,54 @@ public class FloatingBar {
             }
         }));
 
-        LinearLayout info = new LinearLayout(c);
-        info.setOrientation(LinearLayout.VERTICAL);
-        info.setPadding(dp(2), 0, dp(8), 0);
-        modeChip = Ui.text(c, "", 11, Ui.TEXT, true);
-        modeChip.setPadding(dp(9), dp(3), dp(9), dp(3));
-        modeChip.setBackground(Ui.ripple(Ui.round(0xFF2B2F3B, dp(12))));
+        modeChip = Ui.text(c, "", 10, Ui.TEXT, true);
+        modeChip.setGravity(Gravity.CENTER);
+        modeChip.setPadding(0, dp(4), 0, dp(4));
+        modeChip.setLineSpacing(0, 0.9f);
+        modeChip.setBackground(Ui.ripple(Ui.round(0xFF2B2F3B, dp(10))));
         modeChip.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 actions.onToggleMode();
             }
         });
-        info.addView(modeChip, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        status = Ui.text(c, "", 11, Ui.SUB, false);
-        status.setSingleLine(true);
-        status.setEllipsize(TextUtils.TruncateAt.END);
-        status.setMaxWidth(dp(118));
-        status.setPadding(dp(2), dp(2), 0, 0);
-        info.addView(status);
-        bar.addView(info);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(dp(46), LinearLayout.LayoutParams.WRAP_CONTENT);
+        mlp.bottomMargin = dp(4);
+        bar.addView(modeChip, mlp);
 
         buttons = new LinearLayout(c);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        buttons.setGravity(Gravity.CENTER_VERTICAL);
+        buttons.setOrientation(LinearLayout.VERTICAL);
+        buttons.setGravity(Gravity.CENTER_HORIZONTAL);
         bar.addView(buttons);
+
+        status = Ui.text(c, "", 10, Ui.SUB, false);
+        status.setGravity(Gravity.CENTER);
+        status.setMaxLines(3);
+        status.setEllipsize(TextUtils.TruncateAt.END);
+        status.setLineSpacing(0, 0.95f);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(dp(50), LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(4);
+        bar.addView(status, slp);
 
         root.addView(bar, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT));
 
-        // ---- collapsed bubble
-        bubble = new FrameLayout(c);
-        bubble.setElevation(dp(6));
-        bubbleIcon = new IconView(c, IconView.TARGET);
-        bubbleIcon.setIconScale(0.5f);
-        bubble.addView(bubbleIcon, new FrameLayout.LayoutParams(dp(52), dp(52)));
-        bubble.setOnTouchListener(new Drag(new Runnable() {
+        // ---- collapsed edge tab
+        tab = new FrameLayout(c);
+        tab.setElevation(dp(4));
+        tabIcon = new IconView(c, IconView.TARGET);
+        tabIcon.setIconScale(0.62f);
+        tab.addView(tabIcon, new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER));
+        tab.setOnTouchListener(new Drag(new Runnable() {
             @Override
             public void run() {
                 setCollapsed(false);
             }
         }));
-        bubble.setVisibility(View.GONE);
-        root.addView(bubble, new FrameLayout.LayoutParams(dp(52), dp(52)));
+        tab.setVisibility(View.GONE);
+        root.addView(tab, new FrameLayout.LayoutParams(dp(30), dp(64)));
 
+        applyPadding();
         render();
     }
 
@@ -159,13 +172,14 @@ public class FloatingBar {
 
     public void attach() {
         if (attached) return;
-        clampPosition();
+        place();
         wm.addView(root, lp);
         attached = true;
     }
 
     public void detach() {
         if (!attached) return;
+        if (snapAnim != null) snapAnim.cancel();
         try {
             wm.removeView(root);
         } catch (RuntimeException ignored) {
@@ -183,26 +197,69 @@ public class FloatingBar {
         wm.addView(root, lp);
     }
 
+    /** Puts the bar flush against its side and keeps it on screen (also after rotation). */
     public void clampPosition() {
-        Point s = screen();
-        root.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        int w = root.getMeasuredWidth(), h = root.getMeasuredHeight();
-        lp.x = Math.max(0, Math.min(lp.x, s.x - w));
-        lp.y = Math.max(0, Math.min(lp.y, s.y - h));
+        place();
         if (attached) wm.updateViewLayout(root, lp);
+    }
+
+    private int[] measure() {
+        root.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        return new int[]{root.getMeasuredWidth(), root.getMeasuredHeight()};
+    }
+
+    private void place() {
+        Point s = screen();
+        int[] wh = measure();
+        lp.x = side == SIDE_LEFT ? 0 : s.x - wh[0];
+        lp.y = Math.max(0, Math.min(lp.y, s.y - wh[1]));
+    }
+
+    private void applyPadding() {
+        if (collapsed) {
+            root.setPadding(0, dp(4), 0, dp(4));
+        } else {
+            // a little room for the shadow; the side touching the edge stays tight
+            int edge = dp(3), inner = dp(6);
+            root.setPadding(side == SIDE_LEFT ? edge : inner, dp(6), side == SIDE_LEFT ? inner : edge, dp(8));
+        }
     }
 
     private void setCollapsed(boolean col) {
         collapsed = col;
         bar.setVisibility(col ? View.GONE : View.VISIBLE);
-        bubble.setVisibility(col ? View.VISIBLE : View.GONE);
+        tab.setVisibility(col ? View.VISIBLE : View.GONE);
+        applyPadding();
         render();
-        root.post(new Runnable() {
+        if (attached) clampPosition();
+    }
+
+    private void snapToEdge() {
+        Point s = screen();
+        int[] wh = measure();
+        side = (lp.x + wh[0] / 2) < s.x / 2 ? SIDE_LEFT : SIDE_RIGHT;
+        applyPadding();
+        wh = measure();
+        int targetX = side == SIDE_LEFT ? 0 : s.x - wh[0];
+        lp.y = Math.max(0, Math.min(lp.y, s.y - wh[1]));
+        Prefs.sp(c).edit().putInt(Prefs.BAR_SIDE, side).putInt(Prefs.BAR_Y, lp.y).apply();
+        render();
+        if (snapAnim != null) snapAnim.cancel();
+        snapAnim = ValueAnimator.ofInt(lp.x, targetX);
+        snapAnim.setDuration(180);
+        snapAnim.setInterpolator(new DecelerateInterpolator());
+        snapAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override
-            public void run() {
-                if (attached) clampPosition();
+            public void onAnimationUpdate(ValueAnimator va) {
+                if (!attached) return;
+                lp.x = (Integer) va.getAnimatedValue();
+                try {
+                    wm.updateViewLayout(root, lp);
+                } catch (RuntimeException ignored) {
+                }
             }
         });
+        snapAnim.start();
     }
 
     // ------------------------------------------------------------ state
@@ -222,67 +279,71 @@ public class FloatingBar {
     }
 
     private void render() {
-        // bubble color reflects what is running
+        // edge tab: rounded only on the side facing the screen center
         int a = Ui.ACCENT, b = Ui.ACCENT2;
         if (state == RECORDING) { a = Ui.RED; b = 0xFFFF7A59; }
         else if (state == PLAYING || state == CLICKING) { a = Ui.GREEN; b = 0xFF1FB5A8; }
-        bubble.setBackground(Ui.gradientOval(a, b));
-        bubbleIcon.setIcon(state == RECORDING ? IconView.REC
-                : (state == IDLE ? IconView.TARGET : IconView.STOP));
-        bubbleIcon.setIconColor(0xFFFFFFFF);
+        GradientDrawable tg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{a, b});
+        float r = dp(16);
+        tg.setCornerRadii(side == SIDE_LEFT
+                ? new float[]{0, 0, r, r, r, r, 0, 0}
+                : new float[]{r, r, 0, 0, 0, 0, r, r});
+        tab.setBackground(tg);
+        tabIcon.setIcon(state == RECORDING ? IconView.REC : (state == IDLE ? IconView.TARGET : IconView.STOP));
+        tabIcon.setIconColor(0xFFFFFFFF);
 
         boolean idle = state == IDLE;
         modeChip.setVisibility(idle ? View.VISIBLE : View.GONE);
-        modeChip.setText(mode == 0 ? "매크로  ⇄" : "오토클릭  ⇄");
+        modeChip.setText(mode == 0 ? "매크로\n⇄" : "오토\n클릭 ⇄");
         status.setTextColor(idle ? Ui.SUB : (state == RECORDING ? 0xFFFF8A95 : 0xFF7BE8AE));
-        status.setTextSize(idle ? 11 : 13);
+        status.setTextSize(idle ? 10 : 11);
 
         buttons.removeAllViews();
         switch (state) {
             case IDLE:
                 if (mode == 0) {
-                    addButton(IconView.REC, Ui.RED, Ui.ripple(Ui.oval(0xFF2B2F3B)), new Runnable() {
+                    addButton(IconView.REC, Ui.RED, Ui.ripple(Ui.oval(0xFF2B2F3B)), 46, new Runnable() {
                         public void run() { actions.onRecord(); }
                     });
-                    addButton(IconView.PLAY, 0xFFFFFFFF, Ui.ripple(Ui.gradientOval(Ui.ACCENT, Ui.ACCENT2)), new Runnable() {
+                    addButton(IconView.PLAY, 0xFFFFFFFF, Ui.ripple(Ui.gradientOval(Ui.ACCENT, Ui.ACCENT2)), 42, new Runnable() {
                         public void run() { actions.onPlay(); }
                     });
                 } else {
-                    addButton(IconView.PLUS, 0xFFFFFFFF, Ui.ripple(Ui.oval(0xFF2B2F3B)), new Runnable() {
+                    addButton(IconView.PLUS, 0xFFFFFFFF, Ui.ripple(Ui.oval(0xFF2B2F3B)), 40, new Runnable() {
                         public void run() { actions.onAddTarget(); }
                     });
-                    addButton(IconView.MINUS, 0xFFFFFFFF, Ui.ripple(Ui.oval(0xFF2B2F3B)), new Runnable() {
+                    addButton(IconView.MINUS, 0xFFFFFFFF, Ui.ripple(Ui.oval(0xFF2B2F3B)), 40, new Runnable() {
                         public void run() { actions.onRemoveTarget(); }
                     });
-                    addButton(IconView.PLAY, 0xFFFFFFFF, Ui.ripple(Ui.gradientOval(Ui.GREEN, 0xFF1FB5A8)), new Runnable() {
+                    addButton(IconView.PLAY, 0xFFFFFFFF, Ui.ripple(Ui.gradientOval(Ui.GREEN, 0xFF1FB5A8)), 42, new Runnable() {
                         public void run() { actions.onAutoStart(); }
                     });
                 }
                 addDivider();
-                addButton(IconView.HOME, Ui.SUB, Ui.ripple(Ui.oval(0x00000000)), new Runnable() {
+                addButton(IconView.HOME, Ui.SUB, Ui.ripple(Ui.oval(0x00000000)), 36, new Runnable() {
                     public void run() { actions.onHome(); }
                 });
-                addButton(IconView.CLOSE, Ui.SUB, Ui.ripple(Ui.oval(0x00000000)), new Runnable() {
+                addButton(IconView.CLOSE, Ui.SUB, Ui.ripple(Ui.oval(0x00000000)), 36, new Runnable() {
                     public void run() { actions.onClose(); }
                 });
                 break;
             case RECORDING:
-                addButton(IconView.STOP, 0xFFFFFFFF, Ui.ripple(Ui.oval(Ui.RED)), new Runnable() {
+                addButton(IconView.STOP, 0xFFFFFFFF, Ui.ripple(Ui.oval(Ui.RED)), 46, new Runnable() {
                     public void run() { actions.onStop(); }
                 });
-                addButton(IconView.CLOSE, Ui.SUB, Ui.ripple(Ui.oval(0xFF2B2F3B)), new Runnable() {
+                addButton(IconView.CLOSE, Ui.SUB, Ui.ripple(Ui.oval(0xFF2B2F3B)), 38, new Runnable() {
                     public void run() { actions.onCancelRecord(); }
                 });
                 break;
             default:
-                addButton(IconView.STOP, 0xFFFFFFFF, Ui.ripple(Ui.oval(Ui.RED)), new Runnable() {
+                addButton(IconView.STOP, 0xFFFFFFFF, Ui.ripple(Ui.oval(Ui.RED)), 46, new Runnable() {
                     public void run() { actions.onStop(); }
                 });
                 break;
         }
     }
 
-    private void addButton(int icon, int color, android.graphics.drawable.Drawable bg, final Runnable r) {
+    private void addButton(int icon, int color, Drawable bg, int sizeDp, final Runnable r) {
         IconView v = new IconView(c, icon);
         v.setIconColor(color);
         v.setBackground(bg);
@@ -293,18 +354,18 @@ public class FloatingBar {
                 r.run();
             }
         });
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(42), dp(42));
-        p.leftMargin = dp(3);
-        p.rightMargin = dp(3);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp));
+        p.topMargin = dp(3);
+        p.bottomMargin = dp(3);
         buttons.addView(v, p);
     }
 
     private void addDivider() {
         View d = new View(c);
         d.setBackgroundColor(0xFF323846);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(1), dp(24));
-        p.leftMargin = dp(4);
-        p.rightMargin = dp(2);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(24), dp(1));
+        p.topMargin = dp(4);
+        p.bottomMargin = dp(2);
         buttons.addView(d, p);
     }
 
@@ -325,6 +386,7 @@ public class FloatingBar {
         public boolean onTouch(View v, MotionEvent e) {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
+                    if (snapAnim != null) snapAnim.cancel();
                     sx = e.getRawX();
                     sy = e.getRawY();
                     lx = lp.x;
@@ -336,18 +398,21 @@ public class FloatingBar {
                     float dx = e.getRawX() - sx, dy = e.getRawY() - sy;
                     if (!moved && Math.hypot(dx, dy) > slop) moved = true;
                     if (moved && attached) {
-                        lp.x = lx + (int) dx;
-                        lp.y = ly + (int) dy;
-                        clampPosition();
+                        Point s = screen();
+                        int[] wh = measure();
+                        lp.x = Math.max(0, Math.min(s.x - wh[0], lx + (int) dx));
+                        lp.y = Math.max(0, Math.min(s.y - wh[1], ly + (int) dy));
+                        wm.updateViewLayout(root, lp);
                     }
                     return true;
                 case MotionEvent.ACTION_UP:
                     v.setPressed(false);
                     if (!moved) onTap.run();
-                    else Prefs.sp(c).edit().putInt(Prefs.BAR_X, lp.x).putInt(Prefs.BAR_Y, lp.y).apply();
+                    else snapToEdge();
                     return true;
                 case MotionEvent.ACTION_CANCEL:
                     v.setPressed(false);
+                    if (moved) snapToEdge();
                     return true;
             }
             return false;
