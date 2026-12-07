@@ -21,6 +21,15 @@ public class RecordOverlay extends View {
 
     public interface Listener {
         void onGestureRecorded(RecGesture g);
+
+        /** Live finger events (screen coordinates) for real-time pass-through. */
+        void onFingerDown(int pointerId, float x, float y);
+
+        void onFingerMove(int pointerId, float x, float y);
+
+        void onFingerUp(int pointerId, float x, float y);
+
+        void onGestureCancelled();
     }
 
     public static class RecStroke {
@@ -108,6 +117,7 @@ public class RecordOverlay extends View {
                 }
                 break;
             case MotionEvent.ACTION_CANCEL:
+                if (current != null) listener.onGestureCancelled();
                 current = null;
                 break;
         }
@@ -130,6 +140,7 @@ public class RecordOverlay extends View {
         s.pts.add(new float[]{x, y, now});
         current.strokes.add(s);
         ripples.add(new float[]{x, y, now});
+        listener.onFingerDown(s.pointerId, x, y);
     }
 
     private void addMoves(MotionEvent e) {
@@ -138,35 +149,39 @@ public class RecordOverlay extends View {
             RecStroke s = strokeFor(e.getPointerId(i));
             if (s == null) continue;
             for (int h = 0; h < hs; h++) {
-                add(s, e.getHistoricalX(i, h) + loc[0], e.getHistoricalY(i, h) + loc[1], e.getHistoricalEventTime(h));
+                float hx = e.getHistoricalX(i, h) + loc[0], hy = e.getHistoricalY(i, h) + loc[1];
+                if (add(s, hx, hy, e.getHistoricalEventTime(h))) listener.onFingerMove(s.pointerId, hx, hy);
             }
-            add(s, e.getX(i) + loc[0], e.getY(i) + loc[1], e.getEventTime());
+            float x = e.getX(i) + loc[0], y = e.getY(i) + loc[1];
+            if (add(s, x, y, e.getEventTime())) listener.onFingerMove(s.pointerId, x, y);
         }
     }
 
-    private void add(RecStroke s, float x, float y, long t) {
+    private boolean add(RecStroke s, float x, float y, long t) {
         float[] last = s.pts.get(s.pts.size() - 1);
-        if (Math.abs(last[0] - x) < 0.5f && Math.abs(last[1] - y) < 0.5f) return;
+        if (Math.abs(last[0] - x) < 0.5f && Math.abs(last[1] - y) < 0.5f) return false;
         s.pts.add(new float[]{x, y, Math.max(t, (long) last[2])});
+        return true;
     }
 
     private void endStroke(MotionEvent e, int idx, long now) {
         RecStroke s = strokeFor(e.getPointerId(idx));
         if (s == null) return;
-        add(s, e.getX(idx) + loc[0], e.getY(idx) + loc[1], now);
+        float x = e.getX(idx) + loc[0], y = e.getY(idx) + loc[1];
+        add(s, x, y, now);
         s.end = now;
+        listener.onFingerUp(s.pointerId, x, y);
     }
 
     @Override
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
-        c.drawRect(0, 0, w, h, tint);
         float half = border.getStrokeWidth() / 2f;
         rect.set(half, half, w - half, h - half);
         c.drawRoundRect(rect, 18 * d, 18 * d, border);
 
         // label pill at the top
-        String txt = passThrough ? "  전달 중…" : "  녹화 중 · 하고 싶은 동작을 그대로 하세요";
+        String txt = "  녹화 중 · 하고 싶은 동작을 그대로 하세요";
         float tw = label.measureText(txt);
         float ph = 30 * d, pw = tw + 30 * d;
         float px = (w - pw) / 2f, py = 44 * d;
@@ -205,6 +220,7 @@ public class RecordOverlay extends View {
             c.drawCircle(r[0] - loc[0], r[1] - loc[1], (14 + 26 * t) * d, border);
         }
         border.setAlpha(255);
-        postInvalidateDelayed(ripples.isEmpty() && current == null ? 250 : 16);
+        if (!ripples.isEmpty()) postInvalidateOnAnimation();
+        else if (current == null) postInvalidateDelayed(500); // blink the dot only
     }
 }

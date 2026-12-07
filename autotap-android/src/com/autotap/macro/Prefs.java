@@ -24,6 +24,8 @@ public final class Prefs {
     public static final String BAR_X = "bar_x";
     public static final String BAR_Y = "bar_y";
     public static final String BAR_SIDE = "bar_side";               // 0 left, 1 right
+    public static final String LIVE_FORWARD = "live_forward";
+    public static final String LIVE_BROKEN = "live_broken";
     public static final String MODE = "mode";                       // 0 macro, 1 auto click
 
     public static SharedPreferences sp(Context c) {
@@ -52,6 +54,12 @@ public final class Prefs {
 
     public static boolean showTouches(Context c) {
         return sp(c).getBoolean(SHOW_TOUCHES, true);
+    }
+
+    /** Stream touches to the app while recording (instead of after each release). */
+    public static boolean liveForward(Context c) {
+        SharedPreferences p = sp(c);
+        return p.getBoolean(LIVE_FORWARD, true) && !p.getBoolean(LIVE_BROKEN, false);
     }
 
     public static String activeMacro(Context c) {

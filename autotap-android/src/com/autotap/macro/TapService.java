@@ -51,6 +51,9 @@ public class TapService extends AccessibilityService implements
     private Macro recMacro;
     private long recStart;
     private int forwardToken;
+    private LiveForwarder live;
+    private boolean liveActive;
+    private long untouchableAt;
 
     // touch indicator
     private TouchIndicator indicator;
@@ -265,6 +268,23 @@ public class TapService extends AccessibilityService implements
         Point s = screen();
         rec = new RecordOverlay(this, this);
         recLp = params(s.x, s.y, true);
+        liveActive = Prefs.liveForward(this);
+        if (live == null) {
+            live = new LiveForwarder(h, new LiveForwarder.Host() {
+                @Override
+                public void setCaptureTouchable(boolean touchable) {
+                    if (rec == null) return;
+                    if (!touchable) untouchableAt = SystemClock.uptimeMillis();
+                    setTouchable(rec, recLp, touchable);
+                }
+
+                @Override
+                public boolean dispatch(GestureDescription g, GestureResultCallback cb, Handler handler) {
+                    return dispatchGesture(g, cb, handler);
+                }
+            });
+        }
+        live.reset();
         wm.addView(rec, recLp);
         bar.bringToFront();
         setState(FloatingBar.RECORDING);
@@ -307,6 +327,7 @@ public class TapService extends AccessibilityService implements
 
     private void removeRecorder() {
         forwardToken++;
+        if (live != null) live.reset();
         if (rec != null) {
             try {
                 wm.removeView(rec);
@@ -383,7 +404,43 @@ public class TapService extends AccessibilityService implements
         recTick.run();
         h.removeCallbacks(recTick);
         h.postDelayed(recTick, 500);
-        forward(g);
+        if (!liveActive) forward(g);
+        else if (live.isBroken()) fallBackFromLive("실시간 전달이 잘 안 돼서 기본 방식으로 바꿨어요");
+    }
+
+    // ---- live pass-through while recording
+
+    @Override
+    public void onFingerDown(int pointerId, float x, float y) {
+        if (liveActive) live.down(pointerId, x, y);
+    }
+
+    @Override
+    public void onFingerMove(int pointerId, float x, float y) {
+        if (liveActive) live.move(pointerId, x, y);
+    }
+
+    @Override
+    public void onFingerUp(int pointerId, float x, float y) {
+        if (liveActive) live.up(pointerId, x, y);
+    }
+
+    @Override
+    public void onGestureCancelled() {
+        if (!liveActive) return;
+        live.reset();
+        // Some devices cancel a touch when its window stops being touchable mid-gesture.
+        // Real-time pass-through cannot work there, so switch to forwarding after release.
+        if (SystemClock.uptimeMillis() - untouchableAt < 400) {
+            Prefs.sp(this).edit().putBoolean(Prefs.LIVE_BROKEN, true).apply();
+            fallBackFromLive("이 기기에서는 실시간 전달이 안 돼서 기본 방식으로 바꿨어요");
+        }
+    }
+
+    private void fallBackFromLive(String msg) {
+        liveActive = false;
+        live.reset();
+        toast(msg);
     }
 
     /** Passes the just-recorded gesture through to the app below, so the user's input still works. */

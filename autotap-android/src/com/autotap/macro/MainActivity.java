@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
         autoSettings();
         extras();
         help();
-        TextView foot = Ui.text(this, "인터넷 권한 없음 · 모든 데이터는 이 기기에만 저장돼요 · v1.1", 11, 0xFF5D6575, false);
+        TextView foot = Ui.text(this, "인터넷 권한 없음 · 모든 데이터는 이 기기에만 저장돼요 · v1.2", 11, 0xFF5D6575, false);
         foot.setGravity(Gravity.CENTER);
         foot.setPadding(0, dp(18), 0, 0);
         content.addView(foot, matchWrap());
@@ -470,28 +470,24 @@ public class MainActivity extends Activity {
         section("기타", null);
         LinearLayout c = card();
 
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(12), 0, dp(12));
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(Ui.text(this, "터치 위치 표시", 15, Ui.TEXT, false));
-        col.addView(Ui.text(this, "재생·오토클릭 중 누르는 곳을 보여줘요", 12, Ui.SUB, false));
-        row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        final Switch sw = new Switch(this);
-        sw.setChecked(Prefs.showTouches(this));
-        int[][] states = {{android.R.attr.state_checked}, {}};
-        sw.setThumbTintList(new ColorStateList(states, new int[]{0xFFFFFFFF, 0xFFB0B6C2}));
-        sw.setTrackTintList(new ColorStateList(states, new int[]{Ui.ACCENT, 0xFF3A3F4B}));
-        sw.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
-                Prefs.sp(MainActivity.this).edit().putBoolean(Prefs.SHOW_TOUCHES, checked).apply();
-            }
-        });
-        row.addView(sw);
-        c.addView(row);
+        c.addView(switchRow("녹화 중 실시간 전달",
+                "녹화하면서 터치를 게임에 바로 넘겨줘요. 녹화가 이상할 때만 끄세요.",
+                Prefs.liveForward(this), new android.widget.CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
+                        Prefs.sp(MainActivity.this).edit()
+                                .putBoolean(Prefs.LIVE_FORWARD, checked)
+                                .putBoolean(Prefs.LIVE_BROKEN, false).apply();
+                    }
+                }));
+        divider(c);
+        c.addView(switchRow("터치 위치 표시", "재생·오토클릭 중 누르는 곳을 보여줘요",
+                Prefs.showTouches(this), new android.widget.CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
+                        Prefs.sp(MainActivity.this).edit().putBoolean(Prefs.SHOW_TOUCHES, checked).apply();
+                    }
+                }));
         divider(c);
 
         TextView reset = Ui.text(this, "오토클릭 타겟 모두 지우기", 15, 0xFFFF8A95, false);
@@ -506,6 +502,28 @@ public class MainActivity extends Activity {
             }
         });
         c.addView(reset, matchWrap());
+    }
+
+    private View switchRow(String title, String sub, boolean checked,
+                           android.widget.CompoundButton.OnCheckedChangeListener l) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(12), 0, dp(12));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(0, 0, dp(10), 0);
+        col.addView(Ui.text(this, title, 15, Ui.TEXT, false));
+        col.addView(Ui.text(this, sub, 12, Ui.SUB, false));
+        row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        Switch sw = new Switch(this);
+        sw.setChecked(checked);
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        sw.setThumbTintList(new ColorStateList(states, new int[]{0xFFFFFFFF, 0xFFB0B6C2}));
+        sw.setTrackTintList(new ColorStateList(states, new int[]{Ui.ACCENT, 0xFF3A3F4B}));
+        sw.setOnCheckedChangeListener(l);
+        row.addView(sw);
+        return row;
     }
 
     private void help() {
@@ -526,7 +544,7 @@ public class MainActivity extends Activity {
                 "실행 중엔 볼륨 ↓ 키로도 바로 멈출 수 있어요.",
                 "메뉴바 맨 위 손잡이(점 6개)를 끌면 위아래·좌우로 옮겨지고, 놓으면 가까운 가장자리에 붙어요. 한 번 누르면 작은 탭으로 접혀요.",
                 "재생할 위치에 메뉴가 겹치지 않게 옮겨 두세요.",
-                "녹화 중 아주 빠른 연속 탭은 일부 빠질 수 있어요. 조금 천천히 입력하면 정확해요.",
+                "녹화 중 입력은 실시간으로 게임에 전달돼요. 두 손가락을 거의 동시에 누르면 드물게 하나가 빠질 수 있어요.",
                 "온라인 게임은 매크로 사용 시 제재될 수 있으니 주의하세요."
         });
     }
