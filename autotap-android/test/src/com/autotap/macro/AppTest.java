@@ -1,0 +1,177 @@
+package com.autotap.macro;
+
+import android.accessibilityservice.GestureDescription;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.List;
+
+import static org.junit.Assert.*;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 27, manifest = "AndroidManifest.xml", packageName = "com.autotap.macro")
+public class AppTest {
+
+    static void dump(View v, int depth, StringBuilder sb) {
+        if (v.getVisibility() != View.VISIBLE) return;
+        if (v instanceof TextView) {
+            for (int i = 0; i < depth; i++) sb.append("  ");
+            sb.append(((TextView) v).getText()).append('\n');
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) dump(g.getChildAt(i), depth + 1, sb);
+        }
+    }
+
+    static int clickAll(View v) {
+        int n = 0;
+        if (v.isClickable() && v.hasOnClickListeners() && !(v instanceof TextView && ((TextView) v).getText().toString().contains("설정 열기"))) {
+            v.performClick();
+            n++;
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) n += clickAll(g.getChildAt(i));
+        }
+        return n;
+    }
+
+    @org.junit.Before
+    public void reset() throws Exception {
+        Field f = TapService.class.getDeclaredField("instance");
+        f.setAccessible(true);
+        f.set(null, null);
+    }
+
+    @Test
+    public void mainActivityWithoutService() {
+        ActivityController<MainActivity> c = Robolectric.buildActivity(MainActivity.class).setup();
+        StringBuilder sb = new StringBuilder();
+        dump(c.get().getWindow().getDecorView(), 0, sb);
+        System.out.println("=== MAIN (no service) ===\n" + sb);
+        assertTrue(sb.toString().contains("접근성 권한을 켜 주세요"));
+    }
+
+    @Test
+    public void macroRoundTripAndGesture() {
+        Macro m = new Macro();
+        m.id = "a"; m.name = "테스트"; m.created = 1;
+        Macro.Gesture g = new Macro.Gesture();
+        g.start = 100;
+        Macro.Stroke s = new Macro.Stroke();
+        s.offset = 0; s.duration = 300;
+        s.xs = new float[]{10, 50, 90}; s.ys = new float[]{100, 100, 100}; s.ts = new long[]{0, 150, 300};
+        g.strokes.add(s);
+        m.gestures.add(g);
+        Macro.saveAll(RuntimeEnvironment.application, java.util.Collections.singletonList(m));
+        List<Macro> back = Macro.loadAll(RuntimeEnvironment.application);
+        assertEquals(1, back.size());
+        assertEquals("테스트", back.get(0).name);
+        assertEquals(3, back.get(0).gestures.get(0).strokes.get(0).xs.length);
+        GestureDescription gd = Macro.build(back.get(0).gestures.get(0), 2f);
+        assertNotNull(gd);
+        assertEquals(150, gd.getStroke(0).getDuration());
+        assertNotNull(Macro.tap(5, 5, 30));
+    }
+
+    private static Object field(Object o, String name) throws Exception {
+        Field f = o.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(o);
+    }
+
+    private static MotionEvent ev(long down, long t, int action, float x, float y) {
+        return MotionEvent.obtain(down, t, action, x, y, 0);
+    }
+
+    @Test
+    public void serviceFullFlow() throws Exception {
+        TapService svc = Robolectric.setupService(TapService.class);
+        Method connected = TapService.class.getDeclaredMethod("onServiceConnected");
+        connected.setAccessible(true);
+        connected.invoke(svc);
+        assertSame(svc, TapService.get());
+        assertTrue(svc.isBarShown());
+
+        FloatingBar bar = (FloatingBar) field(svc, "bar");
+        View root = (View) field(bar, "root");
+        StringBuilder sb = new StringBuilder();
+        dump(root, 0, sb);
+        System.out.println("=== BAR idle ===\n" + sb);
+
+        // ---- record
+        svc.onRecord();
+        RecordOverlay rec = (RecordOverlay) field(svc, "rec");
+        assertNotNull(rec);
+        rec.layout(0, 0, 1080, 2340);
+        long t0 = SystemClock.uptimeMillis();
+        rec.onTouchEvent(ev(t0, t0, MotionEvent.ACTION_DOWN, 100, 200));
+        rec.onTouchEvent(ev(t0, t0 + 80, MotionEvent.ACTION_UP, 100, 200));
+        ShadowLooper.idleMainLooper(2000);
+        long t1 = SystemClock.uptimeMillis();
+        rec.onTouchEvent(ev(t1, t1, MotionEvent.ACTION_DOWN, 200, 800));
+        rec.onTouchEvent(ev(t1, t1 + 50, MotionEvent.ACTION_MOVE, 400, 800));
+        rec.onTouchEvent(ev(t1, t1 + 100, MotionEvent.ACTION_MOVE, 600, 800));
+        rec.onTouchEvent(ev(t1, t1 + 150, MotionEvent.ACTION_UP, 800, 800));
+        ShadowLooper.idleMainLooper(2000);
+        sb.setLength(0);
+        dump(root, 0, sb);
+        System.out.println("=== BAR recording ===\n" + sb);
+        svc.onStop();
+        assertNull(field(svc, "rec"));
+        List<Macro> list = Macro.loadAll(svc);
+        assertEquals(1, list.size());
+        Macro m = list.get(0);
+        System.out.println("saved: " + m.name + " gestures=" + m.gestures.size() + " dur=" + m.totalDuration()
+                + " stroke2pts=" + m.gestures.get(1).strokes.get(0).xs.length);
+        assertEquals(2, m.gestures.size());
+
+        // ---- play (dispatchGesture has no real connection here, so it should stop gracefully)
+        svc.onPlay();
+        ShadowLooper.idleMainLooper(3000);
+        System.out.println("state after play: " + field(svc, "state"));
+
+        // ---- auto click mode
+        svc.onToggleMode();
+        svc.onAddTarget();
+        svc.onAddTarget();
+        svc.onRemoveTarget();
+        svc.onAutoStart();
+        ShadowLooper.idleMainLooper(3000);
+        System.out.println("targets saved: " + Prefs.sp(svc).getString(Prefs.TARGETS, "") + " state=" + field(svc, "state"));
+        sb.setLength(0);
+        dump(root, 0, sb);
+        System.out.println("=== BAR auto ===\n" + sb);
+
+        // ---- main activity with service + a macro
+        ActivityController<MainActivity> c = Robolectric.buildActivity(MainActivity.class).setup();
+        sb.setLength(0);
+        dump(c.get().getWindow().getDecorView(), 0, sb);
+        System.out.println("=== MAIN (service on) ===\n" + sb);
+        int clicked = clickAll(c.get().getWindow().getDecorView());
+        System.out.println("clicked " + clicked + " views without crashing");
+        ShadowLooper.idleMainLooper(1000);
+
+        svc.onToggleMode();
+        svc.hideBar();
+        assertFalse(svc.isBarShown());
+        svc.showBar();
+        svc.onClose();
+    }
+}
