@@ -10,7 +10,8 @@ import android.view.View;
 /** Small vector icons drawn with Canvas, so no image assets are needed. */
 public class IconView extends View {
     public static final int GRIP = 0, REC = 1, STOP = 2, PLAY = 3, PLUS = 4, MINUS = 5,
-            HOME = 6, CLOSE = 7, TARGET = 8, SWAP = 9;
+            HOME = 6, CLOSE = 7, TARGET = 8, SWAP = 9,
+            LIST = 10, GEAR = 11, MORE = 12, CHEVRON = 13, CHECK = 14;
 
     private int type;
     private int color = 0xFFFFFFFF;
@@ -109,6 +110,40 @@ public class IconView extends View {
                 c.drawLine(ox + 1.5f * u, oy + 12 * u, ox + 6 * u, oy + 12 * u, line);
                 c.drawLine(ox + 18 * u, oy + 12 * u, ox + 22.5f * u, oy + 12 * u, line);
                 c.drawCircle(ox + 12 * u, oy + 12 * u, 1.6f * u, fill);
+                break;
+            case LIST:
+                line.setStrokeWidth(2.1f * u);
+                for (int i = 0; i < 3; i++) {
+                    float y = oy + (6.5f + 5.5f * i) * u;
+                    c.drawCircle(ox + 5 * u, y, 1.4f * u, fill);
+                    c.drawLine(ox + 9 * u, y, ox + 20 * u, y, line);
+                }
+                break;
+            case GEAR: {
+                line.setStrokeWidth(2f * u);
+                float cx = ox + 12 * u, cy = oy + 12 * u;
+                c.drawCircle(cx, cy, 6 * u, line);
+                c.drawCircle(cx, cy, 2.2f * u, line);
+                line.setStrokeWidth(3f * u);
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.PI * i / 4;
+                    c.drawLine(cx + (float) Math.cos(a) * 7.4f * u, cy + (float) Math.sin(a) * 7.4f * u,
+                            cx + (float) Math.cos(a) * 9.4f * u, cy + (float) Math.sin(a) * 9.4f * u, line);
+                }
+                break;
+            }
+            case MORE:
+                for (int i = 0; i < 3; i++) c.drawCircle(ox + 12 * u, oy + (6 + 6 * i) * u, 1.9f * u, fill);
+                break;
+            case CHEVRON:
+                line.setStrokeWidth(2f * u);
+                c.drawLine(ox + 9 * u, oy + 6 * u, ox + 15 * u, oy + 12 * u, line);
+                c.drawLine(ox + 15 * u, oy + 12 * u, ox + 9 * u, oy + 18 * u, line);
+                break;
+            case CHECK:
+                line.setStrokeWidth(2.4f * u);
+                c.drawLine(ox + 5 * u, oy + 12.5f * u, ox + 10 * u, oy + 17.5f * u, line);
+                c.drawLine(ox + 10 * u, oy + 17.5f * u, ox + 19.5f * u, oy + 7 * u, line);
                 break;
             case SWAP:
                 line.setStrokeWidth(2f * u);

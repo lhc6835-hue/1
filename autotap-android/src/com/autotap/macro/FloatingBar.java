@@ -35,6 +35,7 @@ public class FloatingBar {
         void onAutoStart();
         void onHome();
         void onClose();
+        void onPickMacro();
     }
 
     public static final int IDLE = 0, RECORDING = 1, PLAYING = 2, CLICKING = 3;
@@ -60,11 +61,15 @@ public class FloatingBar {
     private int state = IDLE;
     private int mode;
     private ValueAnimator snapAnim;
+    private final float scale;
+    private final boolean haptics;
 
     public FloatingBar(Context ctx, WindowManager wm, Actions a) {
         this.c = ctx;
         this.wm = wm;
         this.actions = a;
+        scale = Math.max(0.6f, Math.min(1.6f, Prefs.getInt(ctx, Prefs.BAR_SIZE) / 100f));
+        haptics = Prefs.flag(ctx, Prefs.HAPTICS, true);
 
         lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -83,13 +88,14 @@ public class FloatingBar {
 
         root = new FrameLayout(c);
         root.setClipToPadding(false);
+        root.setAlpha(Math.max(0.3f, Math.min(1f, Prefs.getInt(ctx, Prefs.BAR_ALPHA) / 100f)));
 
         // ---- expanded vertical bar
         bar = new LinearLayout(c);
         bar.setOrientation(LinearLayout.VERTICAL);
         bar.setGravity(Gravity.CENTER_HORIZONTAL);
         bar.setPadding(dp(5), dp(2), dp(5), dp(8));
-        bar.setBackground(Ui.roundStroke(0xF2171A21, dp(28), 0xFF323846, dp(1)));
+        bar.setBackground(Ui.roundStroke(0xF51C1D20, dp(28), 0xFF34353A, Math.max(1, Ui.dp(c, 1))));
         bar.setElevation(dp(6));
 
         IconView grip = new IconView(c, IconView.GRIP);
@@ -103,11 +109,11 @@ public class FloatingBar {
             }
         }));
 
-        modeChip = Ui.text(c, "", 10, Ui.TEXT, true);
+        modeChip = Ui.text(c, "", 10 * scale, Ui.TEXT, true);
         modeChip.setGravity(Gravity.CENTER);
         modeChip.setPadding(0, dp(4), 0, dp(4));
         modeChip.setLineSpacing(0, 0.9f);
-        modeChip.setBackground(Ui.ripple(Ui.round(0xFF2B2F3B, dp(10))));
+        modeChip.setBackground(Ui.ripple(Ui.round(Ui.CARD2, dp(10))));
         modeChip.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -123,7 +129,18 @@ public class FloatingBar {
         buttons.setGravity(Gravity.CENTER_HORIZONTAL);
         bar.addView(buttons);
 
-        status = Ui.text(c, "", 10, Ui.SUB, false);
+        status = Ui.text(c, "", 10 * scale, Ui.SUB, false);
+        status.setPadding(0, dp(3), 0, dp(3));
+        status.setBackground(Ui.ripple(Ui.round(0x00000000, dp(8))));
+        status.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (state == IDLE && mode == 0) {
+                    buzz(v);
+                    actions.onPickMacro();
+                }
+            }
+        });
         status.setGravity(Gravity.CENTER);
         status.setMaxLines(3);
         status.setEllipsize(TextUtils.TruncateAt.END);
@@ -155,7 +172,11 @@ public class FloatingBar {
     }
 
     private int dp(float v) {
-        return Ui.dp(c, v);
+        return Ui.dp(c, v * scale);
+    }
+
+    private void buzz(View v) {
+        if (haptics) v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
     }
 
     private Point screen() {
@@ -185,6 +206,16 @@ public class FloatingBar {
         } catch (RuntimeException ignored) {
         }
         attached = false;
+    }
+
+    /** True if the screen point lies on the bar (with a small margin). */
+    public boolean contains(float x, float y) {
+        if (!attached || root.getWidth() == 0) return false;
+        int[] p = new int[2];
+        root.getLocationOnScreen(p);
+        int m = dp(10);
+        return x >= p[0] - m && x <= p[0] + root.getWidth() + m
+                && y >= p[1] - m && y <= p[1] + root.getHeight() + m;
     }
 
     /** Re-adds the window so it sits above overlays added after it. */
@@ -280,10 +311,11 @@ public class FloatingBar {
 
     private void render() {
         // edge tab: rounded only on the side facing the screen center
-        int a = Ui.ACCENT, b = Ui.ACCENT2;
-        if (state == RECORDING) { a = Ui.RED; b = 0xFFFF7A59; }
-        else if (state == PLAYING || state == CLICKING) { a = Ui.GREEN; b = 0xFF1FB5A8; }
-        GradientDrawable tg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{a, b});
+        int a = Ui.ACCENT;
+        if (state == RECORDING) a = Ui.RED;
+        else if (state == PLAYING || state == CLICKING) a = Ui.GREEN;
+        GradientDrawable tg = new GradientDrawable();
+        tg.setColor(a);
         float r = dp(16);
         tg.setCornerRadii(side == SIDE_LEFT
                 ? new float[]{0, 0, r, r, r, r, 0, 0}
@@ -294,28 +326,28 @@ public class FloatingBar {
 
         boolean idle = state == IDLE;
         modeChip.setVisibility(idle ? View.VISIBLE : View.GONE);
-        modeChip.setText(mode == 0 ? "매크로\n⇄" : "오토\n클릭 ⇄");
-        status.setTextColor(idle ? Ui.SUB : (state == RECORDING ? 0xFFFF8A95 : 0xFF7BE8AE));
-        status.setTextSize(idle ? 10 : 11);
+        modeChip.setText(mode == 0 ? "매크로\n⇄" : "클릭\n⇄");
+        status.setTextColor(idle ? (mode == 0 ? Ui.TEXT : Ui.SUB) : (state == RECORDING ? 0xFFFF8A8C : 0xFF7FE0AA));
+        status.setTextSize((idle ? 10 : 11) * scale);
 
         buttons.removeAllViews();
         switch (state) {
             case IDLE:
                 if (mode == 0) {
-                    addButton(IconView.REC, Ui.RED, Ui.ripple(Ui.oval(0xFF2B2F3B)), 46, new Runnable() {
+                    addButton(IconView.REC, Ui.RED, Ui.ripple(Ui.oval(Ui.CARD2)), 46, new Runnable() {
                         public void run() { actions.onRecord(); }
                     });
-                    addButton(IconView.PLAY, 0xFFFFFFFF, Ui.ripple(Ui.gradientOval(Ui.ACCENT, Ui.ACCENT2)), 42, new Runnable() {
+                    addButton(IconView.PLAY, 0xFFFFFFFF, Ui.ripple(Ui.oval(Ui.ACCENT)), 42, new Runnable() {
                         public void run() { actions.onPlay(); }
                     });
                 } else {
-                    addButton(IconView.PLUS, 0xFFFFFFFF, Ui.ripple(Ui.oval(0xFF2B2F3B)), 40, new Runnable() {
+                    addButton(IconView.PLUS, 0xFFFFFFFF, Ui.ripple(Ui.oval(Ui.CARD2)), 40, new Runnable() {
                         public void run() { actions.onAddTarget(); }
                     });
-                    addButton(IconView.MINUS, 0xFFFFFFFF, Ui.ripple(Ui.oval(0xFF2B2F3B)), 40, new Runnable() {
+                    addButton(IconView.MINUS, 0xFFFFFFFF, Ui.ripple(Ui.oval(Ui.CARD2)), 40, new Runnable() {
                         public void run() { actions.onRemoveTarget(); }
                     });
-                    addButton(IconView.PLAY, 0xFFFFFFFF, Ui.ripple(Ui.gradientOval(Ui.GREEN, 0xFF1FB5A8)), 42, new Runnable() {
+                    addButton(IconView.PLAY, 0xFFFFFFFF, Ui.ripple(Ui.oval(Ui.GREEN)), 42, new Runnable() {
                         public void run() { actions.onAutoStart(); }
                     });
                 }
@@ -331,7 +363,7 @@ public class FloatingBar {
                 addButton(IconView.STOP, 0xFFFFFFFF, Ui.ripple(Ui.oval(Ui.RED)), 46, new Runnable() {
                     public void run() { actions.onStop(); }
                 });
-                addButton(IconView.CLOSE, Ui.SUB, Ui.ripple(Ui.oval(0xFF2B2F3B)), 38, new Runnable() {
+                addButton(IconView.CLOSE, Ui.SUB, Ui.ripple(Ui.oval(Ui.CARD2)), 38, new Runnable() {
                     public void run() { actions.onCancelRecord(); }
                 });
                 break;
@@ -351,6 +383,7 @@ public class FloatingBar {
         v.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                buzz(view);
                 r.run();
             }
         });
@@ -362,7 +395,7 @@ public class FloatingBar {
 
     private void addDivider() {
         View d = new View(c);
-        d.setBackgroundColor(0xFF323846);
+        d.setBackgroundColor(0xFF34353A);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(24), dp(1));
         p.topMargin = dp(4);
         p.bottomMargin = dp(2);

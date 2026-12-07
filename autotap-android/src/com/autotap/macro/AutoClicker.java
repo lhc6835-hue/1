@@ -71,7 +71,7 @@ public class AutoClicker {
             index = 0;
             cycle++;
             if (cycles > 0 && cycle >= cycles) {
-                stop("오토클릭 완료 (" + clicks + "번 클릭)");
+                stop("클릭 완료 (" + clicks + "번)");
                 return;
             }
         }
@@ -99,7 +99,7 @@ public class AutoClicker {
                 }
             }, h);
             if (!ok) {
-                stop("클릭하지 못했어요. 접근성 권한을 확인해 주세요.");
+                stop("입력 실패: 접근성 권한을 확인하세요");
                 return;
             }
             listener.onClickDispatch(Macro.tapGesture(p.x, p.y, press));

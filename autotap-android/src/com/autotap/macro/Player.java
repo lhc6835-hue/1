@@ -110,7 +110,7 @@ public class Player {
                 }
             }, h);
             if (!ok) {
-                stop("동작을 입력하지 못했어요. 접근성 권한을 확인해 주세요.");
+                stop("입력 실패: 접근성 권한을 확인하세요");
                 return;
             }
             listener.onPlayDispatch(g, speed);

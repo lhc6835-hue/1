@@ -28,7 +28,8 @@ import java.util.List;
  * records touches, replays macros and runs the auto clicker.
  */
 public class TapService extends AccessibilityService implements
-        FloatingBar.Actions, RecordOverlay.Listener, Player.Listener, AutoClicker.Listener {
+        FloatingBar.Actions, RecordOverlay.Listener, Player.Listener, AutoClicker.Listener,
+        TouchSniffer.Callback {
 
     private static TapService instance;
 
@@ -54,10 +55,20 @@ public class TapService extends AccessibilityService implements
     private LiveForwarder live;
     private boolean liveActive;
     private long untouchableAt;
+    // passive recording through Shizuku (no overlay in the way)
+    private TouchSniffer sniffer;
+    private final TouchSniffer.Geometry geo = new TouchSniffer.Geometry();
+    private boolean sniffing;
 
     // touch indicator
     private TouchIndicator indicator;
     private WindowManager.LayoutParams indLp;
+
+    // countdown / auto stop / macro picker
+    private int runToken;
+    private boolean counting;
+    private android.widget.TextView countdown;
+    private android.widget.LinearLayout picker;
 
     // auto click targets
     private final List<TargetView> targets = new ArrayList<>();
@@ -110,7 +121,8 @@ public class TapService extends AccessibilityService implements
     @Override
     protected boolean onKeyEvent(KeyEvent e) {
         if (e.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN
-                && (state == FloatingBar.PLAYING || state == FloatingBar.CLICKING)) {
+                && (state == FloatingBar.PLAYING || state == FloatingBar.CLICKING)
+                && Prefs.flag(this, Prefs.VOLUME_STOP, true)) {
             if (e.getAction() == KeyEvent.ACTION_DOWN) onStop();
             return true;
         }
@@ -121,6 +133,7 @@ public class TapService extends AccessibilityService implements
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         Point s = screen();
+        geo.set(s.x, s.y, wm.getDefaultDisplay().getRotation());
         if (rec != null) {
             recLp.width = s.x;
             recLp.height = s.y;
@@ -151,7 +164,23 @@ public class TapService extends AccessibilityService implements
     public void hideBar() {
         stopAll();
         hideTargets();
+        hidePicker();
         if (bar != null) bar.detach();
+    }
+
+    /** Recreates the bar so size/opacity/haptics settings take effect. */
+    public void rebuildBar() {
+        if (bar == null) return;
+        boolean shown = bar.isAttached();
+        hidePicker();
+        bar.detach();
+        bar = new FloatingBar(this, wm, this);
+        bar.setMode(mode);
+        bar.setState(state);
+        if (shown) {
+            bar.attach();
+            updateIdleStatus();
+        }
     }
 
     /** Called by the app after macros are renamed/deleted/selected. */
@@ -164,7 +193,7 @@ public class TapService extends AccessibilityService implements
         hideTargets();
         Prefs.setTargets(this, new ArrayList<PointF>());
         if (mode == 1 && isBarShown()) showTargets();
-        if (state == FloatingBar.CLICKING) onClickFinished("타겟을 초기화했어요");
+        if (state == FloatingBar.CLICKING) onClickFinished("타겟 초기화됨");
         refresh();
     }
 
@@ -225,6 +254,9 @@ public class TapService extends AccessibilityService implements
     }
 
     private void stopAll() {
+        runToken++;
+        cancelCountdown();
+        hidePicker();
         if (state == FloatingBar.RECORDING) finishRecording();
         if (player != null) player.stop(null);
         if (clicker != null) clicker.stop(null);
@@ -260,15 +292,165 @@ public class TapService extends AccessibilityService implements
 
     // ================================================================ bar actions
 
+    // ================================================================ countdown + auto stop
+
+    /** Runs start after the optional countdown, then arms the optional auto-stop timer. */
+    private void launch(final Runnable start) {
+        final int t = ++runToken;
+        int secs = Prefs.getInt(this, Prefs.COUNTDOWN);
+        if (secs <= 0) {
+            start.run();
+            armAutoStop(t);
+            return;
+        }
+        counting = true;
+        countdown = new android.widget.TextView(this);
+        countdown.setTextColor(0xFFFFFFFF);
+        countdown.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 44);
+        countdown.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        countdown.setGravity(Gravity.CENTER);
+        countdown.setBackground(Ui.oval(0xCC1C1D20));
+        WindowManager.LayoutParams lp = params(dp(110), dp(110), false);
+        lp.gravity = Gravity.CENTER;
+        wm.addView(countdown, lp);
+        tick(t, secs, start);
+    }
+
+    private void tick(final int t, final int left, final Runnable start) {
+        if (t != runToken || !counting) return;
+        if (left <= 0) {
+            cancelCountdown();
+            start.run();
+            armAutoStop(t);
+            return;
+        }
+        countdown.setText(String.valueOf(left));
+        bar.setStatus(left + "초 후\n시작");
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                tick(t, left - 1, start);
+            }
+        }, 1000);
+    }
+
+    private void cancelCountdown() {
+        counting = false;
+        if (countdown != null) {
+            try {
+                wm.removeView(countdown);
+            } catch (RuntimeException ignored) {
+            }
+            countdown = null;
+        }
+    }
+
+    private void armAutoStop(final int t) {
+        final int mins = Prefs.getInt(this, Prefs.AUTO_STOP);
+        if (mins <= 0) return;
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (t != runToken) return;
+                if (state == FloatingBar.PLAYING) player.stop("자동 정지 (" + mins + "분)");
+                else if (state == FloatingBar.CLICKING) clicker.stop("자동 정지 (" + mins + "분)");
+            }
+        }, mins * 60000L);
+    }
+
+    // ================================================================ macro picker (from the bar)
+
+    @Override
+    public void onPickMacro() {
+        if (picker != null) {
+            hidePicker();
+            return;
+        }
+        List<Macro> list = Macro.loadAll(this);
+        if (list.isEmpty()) {
+            toast("저장된 매크로가 없습니다");
+            return;
+        }
+        Macro active = Macro.findActive(this, list);
+        picker = new android.widget.LinearLayout(this);
+        picker.setOrientation(android.widget.LinearLayout.VERTICAL);
+        picker.setPadding(dp(6), dp(10), dp(6), dp(6));
+        picker.setBackground(Ui.roundStroke(0xFA1C1D20, dp(16), 0xFF34353A, dp(1)));
+        android.widget.TextView title = Ui.text(this, "매크로 선택", 13, Ui.SUB, false);
+        title.setPadding(dp(12), 0, 0, dp(6));
+        picker.addView(title);
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        android.widget.LinearLayout items = new android.widget.LinearLayout(this);
+        items.setOrientation(android.widget.LinearLayout.VERTICAL);
+        sv.addView(items);
+        for (int i = list.size() - 1; i >= 0; i--) {
+            final Macro m = list.get(i);
+            boolean on = active != null && active.id.equals(m.id);
+            android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(10), dp(10), dp(12), dp(10));
+            row.setBackground(Ui.ripple(Ui.round(on ? Ui.CARD2 : 0x00000000, dp(10))));
+            IconView check = new IconView(this, IconView.CHECK);
+            check.setIconColor(on ? Ui.ACCENT : 0x00000000).setIconScale(0.7f);
+            row.addView(check, new android.widget.LinearLayout.LayoutParams(dp(22), dp(22)));
+            android.widget.TextView name = Ui.text(this, m.name, 15, Ui.TEXT, on);
+            name.setSingleLine(true);
+            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            name.setPadding(dp(8), 0, dp(8), 0);
+            row.addView(name, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
+            row.addView(Ui.text(this, m.gestures.size() + "동작", 12, Ui.SUB, false));
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Prefs.setActiveMacro(TapService.this, m.id);
+                    hidePicker();
+                    updateIdleStatus();
+                }
+            });
+            items.addView(row, new android.widget.LinearLayout.LayoutParams(-1, -2));
+        }
+        int maxH = Math.min(dp(340), screen().y / 2);
+        picker.addView(sv, new android.widget.LinearLayout.LayoutParams(-1, -2));
+        sv.measure(View.MeasureSpec.makeMeasureSpec(dp(260), View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+        if (sv.getMeasuredHeight() > maxH) sv.getLayoutParams().height = maxH;
+        WindowManager.LayoutParams lp = params(dp(260), WindowManager.LayoutParams.WRAP_CONTENT, true);
+        lp.flags |= WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
+        lp.gravity = Gravity.CENTER;
+        picker.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE) {
+                    hidePicker();
+                    return true;
+                }
+                return false;
+            }
+        });
+        wm.addView(picker, lp);
+    }
+
+    private void hidePicker() {
+        if (picker == null) return;
+        try {
+            wm.removeView(picker);
+        } catch (RuntimeException ignored) {
+        }
+        picker = null;
+    }
+
     @Override
     public void onRecord() {
         if (state != FloatingBar.IDLE) return;
+        hidePicker();
         recMacro = new Macro();
         recStart = SystemClock.uptimeMillis();
         Point s = screen();
         rec = new RecordOverlay(this, this);
-        recLp = params(s.x, s.y, true);
-        liveActive = Prefs.liveForward(this);
+        geo.set(s.x, s.y, wm.getDefaultDisplay().getRotation());
+        sniffing = Prefs.flag(this, Prefs.USE_SHIZUKU, true) && Shz.ready();
+        // With Shizuku the overlay is only a picture frame: touches go straight to the app.
+        recLp = params(s.x, s.y, !sniffing);
+        liveActive = !sniffing && Prefs.liveForward(this);
         if (live == null) {
             live = new LiveForwarder(h, new LiveForwarder.Host() {
                 @Override
@@ -286,6 +468,10 @@ public class TapService extends AccessibilityService implements
         }
         live.reset();
         wm.addView(rec, recLp);
+        if (sniffing) {
+            if (sniffer == null) sniffer = new TouchSniffer(h, geo, this);
+            sniffer.start();
+        }
         bar.bringToFront();
         setState(FloatingBar.RECORDING);
         h.post(recTick);
@@ -308,10 +494,12 @@ public class TapService extends AccessibilityService implements
                 finishRecording();
                 break;
             case FloatingBar.PLAYING:
-                player.stop("재생을 멈췄어요");
+                if (counting) onPlayFinished("취소됨");
+                else player.stop("재생 정지됨");
                 break;
             case FloatingBar.CLICKING:
-                clicker.stop("오토클릭을 멈췄어요");
+                if (counting) onClickFinished("취소됨");
+                else clicker.stop("클릭 정지됨");
                 break;
         }
     }
@@ -322,11 +510,13 @@ public class TapService extends AccessibilityService implements
         removeRecorder();
         recMacro = null;
         setState(FloatingBar.IDLE);
-        toast("녹화를 취소했어요");
+        toast("녹화 취소됨");
     }
 
     private void removeRecorder() {
         forwardToken++;
+        if (sniffer != null) sniffer.stop();
+        sniffing = false;
         if (live != null) live.reset();
         if (rec != null) {
             try {
@@ -343,7 +533,7 @@ public class TapService extends AccessibilityService implements
         recMacro = null;
         setState(FloatingBar.IDLE);
         if (m == null || m.gestures.isEmpty()) {
-            toast("녹화된 동작이 없어요");
+            toast("녹화된 동작이 없습니다");
             return;
         }
         List<Macro> list = Macro.loadAll(this);
@@ -363,14 +553,14 @@ public class TapService extends AccessibilityService implements
         Macro.saveAll(this, list);
         Prefs.setActiveMacro(this, m.id);
         updateIdleStatus();
-        toast("'" + name + "' 저장 완료 · 동작 " + m.gestures.size() + "개");
+        toast(name + " 저장됨 · 동작 " + m.gestures.size() + "개");
     }
 
     @Override
     public void onGestureRecorded(RecordOverlay.RecGesture r) {
         if (recMacro == null || r.strokes.isEmpty()) return;
         Macro.Gesture g = new Macro.Gesture();
-        g.start = r.down - recStart;
+        g.start = Math.max(0, r.down - recStart);
         for (RecordOverlay.RecStroke rs : r.strokes) {
             Macro.Stroke s = new Macro.Stroke();
             s.offset = rs.start - r.down;
@@ -386,16 +576,16 @@ public class TapService extends AccessibilityService implements
             s.ts = new long[total];
             int k = 0;
             for (int i = 0; i < n; i += step) {
-                float[] p = rs.pts.get(i);
-                s.xs[k] = p[0];
-                s.ys[k] = p[1];
+                double[] p = rs.pts.get(i);
+                s.xs[k] = (float) p[0];
+                s.ys[k] = (float) p[1];
                 s.ts[k] = Math.max(0, (long) p[2] - rs.start);
                 k++;
             }
             if (addLast) {
-                float[] p = rs.pts.get(n - 1);
-                s.xs[k] = p[0];
-                s.ys[k] = p[1];
+                double[] p = rs.pts.get(n - 1);
+                s.xs[k] = (float) p[0];
+                s.ys[k] = (float) p[1];
                 s.ts[k] = Math.max(0, (long) p[2] - rs.start);
             }
             g.strokes.add(s);
@@ -404,8 +594,35 @@ public class TapService extends AccessibilityService implements
         recTick.run();
         h.removeCallbacks(recTick);
         h.postDelayed(recTick, 500);
+        if (sniffing) return; // the app already got the real touch
         if (!liveActive) forward(g);
-        else if (live.isBroken()) fallBackFromLive("실시간 전달이 잘 안 돼서 기본 방식으로 바꿨어요");
+        else if (live.isBroken()) fallBackFromLive("실시간 입력이 불안정해 기본 방식으로 녹화합니다");
+    }
+
+    // ---- passive recording (Shizuku)
+
+    @Override
+    public void onSniffedGesture(RecordOverlay.RecGesture g) {
+        if (!sniffing || recMacro == null || g.strokes.isEmpty()) return;
+        double[] first = g.strokes.get(0).pts.get(0);
+        if (bar != null && bar.contains((float) first[0], (float) first[1])) return; // menu taps
+        onGestureRecorded(g);
+    }
+
+    @Override
+    public void onSniffedDown(float x, float y) {
+        if (sniffing && rec != null && (bar == null || !bar.contains(x, y))) rec.ripple(x, y);
+    }
+
+    @Override
+    public void onSniffError(String message) {
+        if (!sniffing || rec == null) return;
+        sniffing = false;
+        liveActive = Prefs.liveForward(this);
+        if (live != null) live.reset();
+        setTouchable(rec, recLp, true);
+        bar.bringToFront();
+        toast(message + " · 기본 방식으로 녹화합니다");
     }
 
     // ---- live pass-through while recording
@@ -433,7 +650,7 @@ public class TapService extends AccessibilityService implements
         // Real-time pass-through cannot work there, so switch to forwarding after release.
         if (SystemClock.uptimeMillis() - untouchableAt < 400) {
             Prefs.sp(this).edit().putBoolean(Prefs.LIVE_BROKEN, true).apply();
-            fallBackFromLive("이 기기에서는 실시간 전달이 안 돼서 기본 방식으로 바꿨어요");
+            fallBackFromLive("이 기기는 실시간 입력을 지원하지 않아 기본 방식으로 녹화합니다");
         }
     }
 
@@ -488,17 +705,20 @@ public class TapService extends AccessibilityService implements
     @Override
     public void onPlay() {
         if (state != FloatingBar.IDLE) return;
-        Macro m = Macro.findActive(this, Macro.loadAll(this));
+        hidePicker();
+        final Macro m = Macro.findActive(this, Macro.loadAll(this));
         if (m == null || m.gestures.isEmpty()) {
-            toast("먼저 ● 버튼으로 동작을 녹화해 주세요");
+            toast("먼저 ● 버튼으로 녹화하세요");
             return;
         }
         setState(FloatingBar.PLAYING);
-        showIndicator();
-        player.start(m,
-                Prefs.getInt(this, Prefs.MACRO_SPEED) / 100f,
-                Prefs.getInt(this, Prefs.MACRO_REPEAT),
-                Prefs.getInt(this, Prefs.MACRO_LOOP_DELAY));
+        launch(new Runnable() {
+            @Override
+            public void run() {
+                showIndicator();
+                player.start(m, m.speed / 100f, m.repeat, m.loopDelay);
+            }
+        });
     }
 
     @Override
@@ -516,7 +736,7 @@ public class TapService extends AccessibilityService implements
     public void onAddTarget() {
         if (state != FloatingBar.IDLE) return;
         if (targets.size() >= 20) {
-            toast("타겟은 최대 20개까지 만들 수 있어요");
+            toast("타겟은 최대 20개입니다");
             return;
         }
         Point s = screen();
@@ -547,7 +767,7 @@ public class TapService extends AccessibilityService implements
         if (state != FloatingBar.IDLE) return;
         if (targets.isEmpty()) {
             onAddTarget();
-            toast("타겟을 원하는 위치로 끌어다 놓고 ▶를 눌러 주세요");
+            toast("타겟을 원하는 위치로 옮긴 뒤 ▶");
             return;
         }
         List<PointF> pts = targetCenters();
@@ -556,11 +776,17 @@ public class TapService extends AccessibilityService implements
             setTouchable(targets.get(i), targetLps.get(i), false);
         }
         setState(FloatingBar.CLICKING);
-        showIndicator();
-        clicker.start(pts,
-                Prefs.getInt(this, Prefs.AC_INTERVAL),
-                Prefs.getInt(this, Prefs.AC_CYCLES),
-                Prefs.getInt(this, Prefs.AC_PRESS));
+        final List<PointF> fpts = pts;
+        launch(new Runnable() {
+            @Override
+            public void run() {
+                showIndicator();
+                clicker.start(fpts,
+                        Prefs.getInt(TapService.this, Prefs.AC_INTERVAL),
+                        Prefs.getInt(TapService.this, Prefs.AC_CYCLES),
+                        Prefs.getInt(TapService.this, Prefs.AC_PRESS));
+            }
+        });
     }
 
     @Override
@@ -573,7 +799,7 @@ public class TapService extends AccessibilityService implements
     @Override
     public void onClose() {
         hideBar();
-        toast("앱에서 언제든 플로팅 메뉴를 다시 열 수 있어요");
+        toast("플로팅 메뉴 닫힘");
     }
 
     // ================================================================ targets
@@ -690,6 +916,8 @@ public class TapService extends AccessibilityService implements
 
     @Override
     public void onPlayFinished(String message) {
+        runToken++;
+        cancelCountdown();
         hideIndicator();
         setState(FloatingBar.IDLE);
         toast(message);
@@ -707,6 +935,8 @@ public class TapService extends AccessibilityService implements
 
     @Override
     public void onClickFinished(String message) {
+        runToken++;
+        cancelCountdown();
         hideIndicator();
         for (int i = 0; i < targets.size(); i++) {
             targets.get(i).setRunning(false);

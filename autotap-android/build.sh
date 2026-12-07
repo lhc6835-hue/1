@@ -28,11 +28,11 @@ echo "* compiling resources"
 
 echo "* compiling java"
 javac -nowarn -Xlint:-options -encoding UTF-8 --release 8 \
-  -cp "$ANDROID_JAR" -d build/classes \
+  -cp "$ANDROID_JAR:$(ls libs/*.jar | tr '\n' ':')" -d build/classes \
   $(find build/gen src -name '*.java')
 
 echo "* dexing"
-"$BT/dx" --dex --min-sdk-version=26 --output=build/classes.dex build/classes
+"$BT/dx" --dex --min-sdk-version=26 --output=build/classes.dex build/classes libs/*.jar
 
 echo "* packaging"
 cp build/base.apk build/unsigned.apk

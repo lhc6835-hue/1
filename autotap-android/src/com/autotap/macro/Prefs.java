@@ -24,8 +24,15 @@ public final class Prefs {
     public static final String BAR_X = "bar_x";
     public static final String BAR_Y = "bar_y";
     public static final String BAR_SIDE = "bar_side";               // 0 left, 1 right
+    public static final String COUNTDOWN = "countdown";             // seconds before play/auto click
+    public static final String AUTO_STOP = "auto_stop";             // minutes, 0 = off
+    public static final String VOLUME_STOP = "volume_stop";
+    public static final String HAPTICS = "haptics";
+    public static final String BAR_SIZE = "bar_size";               // percent
+    public static final String BAR_ALPHA = "bar_alpha";             // percent
     public static final String LIVE_FORWARD = "live_forward";
     public static final String LIVE_BROKEN = "live_broken";
+    public static final String USE_SHIZUKU = "use_shizuku";         // passive recording when available
     public static final String MODE = "mode";                       // 0 macro, 1 auto click
 
     public static SharedPreferences sp(Context c) {
@@ -40,6 +47,8 @@ public final class Prefs {
             case AC_INTERVAL: return 100;
             case AC_CYCLES: return 0;
             case AC_PRESS: return 30;
+            case BAR_SIZE: return 100;
+            case BAR_ALPHA: return 100;
             default: return 0;
         }
     }
@@ -50,6 +59,10 @@ public final class Prefs {
 
     public static void putInt(Context c, String key, int v) {
         sp(c).edit().putInt(key, v).apply();
+    }
+
+    public static boolean flag(Context c, String key, boolean def) {
+        return sp(c).getBoolean(key, def);
     }
 
     public static boolean showTouches(Context c) {

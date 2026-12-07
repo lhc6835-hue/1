@@ -65,7 +65,7 @@ public class AppTest {
         StringBuilder sb = new StringBuilder();
         dump(c.get().getWindow().getDecorView(), 0, sb);
         System.out.println("=== MAIN (no service) ===\n" + sb);
-        assertTrue(sb.toString().contains("접근성 권한을 켜 주세요"));
+        assertTrue(sb.toString().contains("접근성 권한이 꺼져 있습니다"));
     }
 
     @Test
@@ -185,6 +185,16 @@ public class AppTest {
         sb.setLength(0);
         dump(c.get().getWindow().getDecorView(), 0, sb);
         System.out.println("=== MAIN (service on) ===\n" + sb);
+        Method sw = MainActivity.class.getDeclaredMethod("switchTab", int.class);
+        sw.setAccessible(true);
+        for (int t = 1; t <= 2; t++) {
+            sw.invoke(c.get(), t);
+            sb.setLength(0);
+            dump(c.get().getWindow().getDecorView(), 0, sb);
+            System.out.println("=== MAIN tab " + t + " ===\n" + sb);
+        }
+        assertTrue(sb.toString().contains("Shizuku"));
+        sw.invoke(c.get(), 0);
         int clicked = clickAll(c.get().getWindow().getDecorView());
         System.out.println("clicked " + clicked + " views without crashing");
         ShadowLooper.idleMainLooper(1000);
@@ -194,5 +204,36 @@ public class AppTest {
         assertFalse(svc.isBarShown());
         svc.showBar();
         svc.onClose();
+    }
+
+    @Test
+    public void passiveRecordingSkipsForwardingAndMenuTaps() throws Exception {
+        TapService svc = Robolectric.setupService(TapService.class);
+        Method connected = TapService.class.getDeclaredMethod("onServiceConnected");
+        connected.setAccessible(true);
+        connected.invoke(svc);
+        svc.onRecord();
+        Field f = TapService.class.getDeclaredField("sniffing");
+        f.setAccessible(true);
+        f.set(svc, true);
+        long t = SystemClock.uptimeMillis();
+        svc.onSniffedGesture(gesture(t + 10, 500, 900));
+        svc.onSniffedGesture(gesture(t + 400, 520, 1200));
+        assertEquals(0, field(svc, "forwardToken")); // nothing re-injected: the app already got the real touch
+        svc.onStop();
+        List<Macro> list = Macro.loadAll(svc);
+        assertEquals(2, list.get(list.size() - 1).gestures.size());
+    }
+
+    private static RecordOverlay.RecGesture gesture(long t, float x, float y) {
+        RecordOverlay.RecGesture g = new RecordOverlay.RecGesture();
+        g.down = t;
+        RecordOverlay.RecStroke s = new RecordOverlay.RecStroke();
+        s.start = t;
+        s.end = t + 60;
+        s.pts.add(new double[]{x, y, t});
+        s.pts.add(new double[]{x, y, t + 60});
+        g.strokes.add(s);
+        return g;
     }
 }

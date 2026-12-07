@@ -13,17 +13,18 @@ import android.widget.TextView;
 public final class Ui {
     private Ui() {}
 
-    public static final int BG = 0xFF0E1015;
-    public static final int CARD = 0xFF171A21;
-    public static final int CARD2 = 0xFF21252E;
-    public static final int STROKE = 0xFF2A2F3A;
-    public static final int TEXT = 0xFFF2F4F8;
-    public static final int SUB = 0xFF98A1B3;
-    public static final int ACCENT = 0xFF7C5CFF;
-    public static final int ACCENT2 = 0xFF4F8BFF;
-    public static final int RED = 0xFFFF4D5E;
-    public static final int GREEN = 0xFF2ED47A;
-    public static final int AMBER = 0xFFFFB547;
+    // flat, neutral palette with a single accent
+    public static final int BG = 0xFF111214;
+    public static final int CARD = 0xFF1C1D20;
+    public static final int CARD2 = 0xFF26272B;
+    public static final int STROKE = 0xFF2E2F34;
+    public static final int TEXT = 0xFFECECEE;
+    public static final int SUB = 0xFF8D8F96;
+    public static final int ACCENT = 0xFF4C8DFF;
+    public static final int ACCENT2 = 0xFF4C8DFF;
+    public static final int RED = 0xFFF2484B;
+    public static final int GREEN = 0xFF34C77B;
+    public static final int AMBER = 0xFFF5A623;
 
     public static int dp(Context c, float v) {
         return Math.round(v * c.getResources().getDisplayMetrics().density);

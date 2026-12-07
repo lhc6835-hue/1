@@ -36,7 +36,7 @@ public class RecordOverlay extends View {
         int pointerId;
         long start;
         long end = -1;
-        final ArrayList<float[]> pts = new ArrayList<>(); // {x, y, uptimeMs}
+        final ArrayList<double[]> pts = new ArrayList<>(); // {x, y, uptimeMs} (double: uptime overflows float precision)
     }
 
     public static class RecGesture {
@@ -80,6 +80,13 @@ public class RecordOverlay extends View {
         label.setColor(Ui.TEXT);
         label.setTextSize(13 * d);
         label.setFakeBoldText(true);
+    }
+
+    /** Shows a ripple where a finger landed (used when touches are read passively). */
+    public void ripple(float screenX, float screenY) {
+        getLocationOnScreen(loc);
+        ripples.add(new float[]{screenX, screenY, SystemClock.uptimeMillis()});
+        invalidate();
     }
 
     public void setPassThrough(boolean p) {
@@ -137,7 +144,7 @@ public class RecordOverlay extends View {
         s.pointerId = e.getPointerId(idx);
         s.start = now;
         float x = e.getX(idx) + loc[0], y = e.getY(idx) + loc[1];
-        s.pts.add(new float[]{x, y, now});
+        s.pts.add(new double[]{x, y, now});
         current.strokes.add(s);
         ripples.add(new float[]{x, y, now});
         listener.onFingerDown(s.pointerId, x, y);
@@ -158,9 +165,9 @@ public class RecordOverlay extends View {
     }
 
     private boolean add(RecStroke s, float x, float y, long t) {
-        float[] last = s.pts.get(s.pts.size() - 1);
+        double[] last = s.pts.get(s.pts.size() - 1);
         if (Math.abs(last[0] - x) < 0.5f && Math.abs(last[1] - y) < 0.5f) return false;
-        s.pts.add(new float[]{x, y, Math.max(t, (long) last[2])});
+        s.pts.add(new double[]{x, y, Math.max(t, last[2])});
         return true;
     }
 
@@ -181,7 +188,7 @@ public class RecordOverlay extends View {
         c.drawRoundRect(rect, 18 * d, 18 * d, border);
 
         // label pill at the top
-        String txt = "  녹화 중 · 하고 싶은 동작을 그대로 하세요";
+        String txt = "  녹화 중";
         float tw = label.measureText(txt);
         float ph = 30 * d, pw = tw + 30 * d;
         float px = (w - pw) / 2f, py = 44 * d;
@@ -198,13 +205,13 @@ public class RecordOverlay extends View {
             for (RecStroke s : current.strokes) {
                 path.reset();
                 for (int i = 0; i < s.pts.size(); i++) {
-                    float[] p = s.pts.get(i);
-                    if (i == 0) path.moveTo(p[0] - loc[0], p[1] - loc[1]);
-                    else path.lineTo(p[0] - loc[0], p[1] - loc[1]);
+                    double[] p = s.pts.get(i);
+                    if (i == 0) path.moveTo((float) p[0] - loc[0], (float) p[1] - loc[1]);
+                    else path.lineTo((float) p[0] - loc[0], (float) p[1] - loc[1]);
                 }
                 c.drawPath(path, trail);
-                float[] lp = s.pts.get(s.pts.size() - 1);
-                c.drawCircle(lp[0] - loc[0], lp[1] - loc[1], 9 * d, dot);
+                double[] lp = s.pts.get(s.pts.size() - 1);
+                c.drawCircle((float) lp[0] - loc[0], (float) lp[1] - loc[1], 9 * d, dot);
             }
         }
 

@@ -24,7 +24,24 @@ public class Macro {
     public String id;
     public String name;
     public long created;
+    /** Playback options, per macro. repeat 0 = endless, speed in percent, loopDelay in ms. */
+    public int repeat = 0;
+    public int speed = 100;
+    public int loopDelay = 300;
     public final List<Gesture> gestures = new ArrayList<>();
+
+    /** Deep copy with a new id (used by "duplicate"). */
+    public Macro copy(String newId, String newName) {
+        try {
+            Macro m = fromJson(toJson());
+            m.id = newId;
+            m.name = newName;
+            m.created = System.currentTimeMillis();
+            return m;
+        } catch (JSONException e) {
+            return null;
+        }
+    }
 
     public static class Gesture {
         /** ms from the start of recording to the first finger down. */
@@ -113,6 +130,9 @@ public class Macro {
         o.put("id", id);
         o.put("name", name);
         o.put("created", created);
+        o.put("rp", repeat);
+        o.put("sp", speed);
+        o.put("ld", loopDelay);
         JSONArray ga = new JSONArray();
         for (Gesture g : gestures) {
             JSONObject go = new JSONObject();
@@ -143,6 +163,9 @@ public class Macro {
         m.id = o.getString("id");
         m.name = o.optString("name", "매크로");
         m.created = o.optLong("created", 0);
+        m.repeat = o.optInt("rp", 0);
+        m.speed = o.optInt("sp", 100);
+        m.loopDelay = o.optInt("ld", 300);
         JSONArray ga = o.getJSONArray("g");
         for (int i = 0; i < ga.length(); i++) {
             JSONObject go = ga.getJSONObject(i);
