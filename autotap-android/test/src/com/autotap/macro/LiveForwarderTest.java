@@ -121,7 +121,7 @@ public class LiveForwarderTest {
         advance(5);
         assertEquals(Boolean.FALSE, touchable.get(0));
         assertEquals("waits for the window to stop catching touches", 0, svc.dispatches);
-        advance(25);
+        advance(35);
         assertEquals(1, svc.dispatches);
         for (int i = 1; i <= 8; i++) {
             lf.move(0, 100 + i * 30.3f, 200.6f + i * 5.2f);

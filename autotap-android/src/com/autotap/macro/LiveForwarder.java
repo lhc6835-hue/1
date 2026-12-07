@@ -38,7 +38,9 @@ public class LiveForwarder {
         boolean dispatch(GestureDescription g, AccessibilityService.GestureResultCallback cb, Handler h);
     }
 
-    private static final long WINDOW_SETTLE_MS = 24;  // time for the window flag change to reach input
+    // time for a window flag change to reach the input system; grows if a touch arrives too early
+    private static final long SETTLE_START_MS = 32, SETTLE_MAX_MS = 90;
+    private long settleMs = SETTLE_START_MS;
     private static final long SEGMENT_MS = 16;
     private static final long FIRST_SEGMENT_MS = 8;   // short, so the opened spot closes again quickly
     private static final int MAX_POINTS_PER_SEGMENT = 12;
@@ -64,6 +66,15 @@ public class LiveForwarder {
     public LiveForwarder(Handler h, Host host) {
         this.h = h;
         this.host = host;
+    }
+
+    /** Our injected touch hit the capture layer: it needs more time to step aside on this device. */
+    public void injectedTooEarly() {
+        settleMs = Math.min(SETTLE_MAX_MS, settleMs + 12);
+    }
+
+    public long settleMs() {
+        return settleMs;
     }
 
     /** Too many rejected segments: the caller should fall back to forwarding after release. */
@@ -134,7 +145,7 @@ public class LiveForwarder {
         if (flushQueued || inFlight) return;
         long now = SystemClock.uptimeMillis();
         long at = lastSend + SEGMENT_MS;
-        if (hasNewFinger() && untouchableSince >= 0) at = Math.max(at, untouchableSince + WINDOW_SETTLE_MS);
+        if (hasNewFinger() && untouchableSince >= 0) at = Math.max(at, untouchableSince + settleMs);
         flushQueued = true;
         h.postDelayed(flushRunnable, Math.max(0, at - now));
     }

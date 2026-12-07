@@ -15,6 +15,11 @@ public class TouchAssembler implements CaptureGrid.Sink {
     private final RecordOverlay.Listener l;
     private RecordOverlay.RecGesture current;
     private final Map<Integer, RecordOverlay.RecStroke> active = new HashMap<>();
+    private Runnable onInjectedHit;
+
+    public void setOnInjectedHit(Runnable r) {
+        onInjectedHit = r;
+    }
 
     public TouchAssembler(RecordOverlay.Listener l) {
         this.l = l;
@@ -66,9 +71,13 @@ public class TouchAssembler implements CaptureGrid.Sink {
 
     @Override
     public void cancel() {
-        boolean had = current != null;
-        reset();
-        if (had) l.onGestureCancelled();
+        // fingers were already closed by up(); just tell the live forwarder to start over
+        l.onGestureCancelled();
+    }
+
+    @Override
+    public void injectedHit() {
+        if (onInjectedHit != null) onInjectedHit.run();
     }
 
     private static boolean add(RecordOverlay.RecStroke s, float x, float y, long t) {

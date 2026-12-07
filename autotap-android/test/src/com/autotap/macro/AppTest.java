@@ -339,4 +339,34 @@ public class AppTest {
         assertEquals(1000, back.waitBefore(1));
         assertEquals("com.kakao.talk", back.pkg);
     }
+
+    @Test
+    public void thumbRolloverIsOneGestureWithBothKeys() {
+        final List<RecordOverlay.RecGesture> got = new java.util.ArrayList<>();
+        final int[] cancels = {0};
+        TouchAssembler a = new TouchAssembler(new RecordOverlay.Listener() {
+            public void onGestureRecorded(RecordOverlay.RecGesture g) { got.add(g); }
+            public void onFingerDown(int p, float x, float y) {}
+            public void onFingerMove(int p, float x, float y) {}
+            public void onFingerUp(int p, float x, float y) {}
+            public void onGestureCancelled() { cancels[0]++; }
+        });
+        // ㅇ (left thumb) then ㅑ (right thumb) before the left lifts
+        a.down(0, 300, 1900, 1000);
+        a.down(1, 850, 1700, 1060);
+        a.up(0, 300, 1900, 1090);
+        a.up(1, 850, 1700, 1140);
+        assertEquals(1, got.size());
+        RecordOverlay.RecGesture g = got.get(0);
+        assertEquals(2, g.strokes.size());
+        assertEquals(300, g.strokes.get(0).pts.get(0)[0], 0.01);
+        assertEquals(850, g.strokes.get(1).pts.get(0)[0], 0.01);
+        assertEquals(1, g.strokes.get(0).pts.size()); // no stray point from the other thumb
+        // a system cancel keeps what was recorded
+        a.down(0, 400, 1900, 2000);
+        a.up(0, 400, 1900, 2050);
+        a.cancel();
+        assertEquals(2, got.size());
+        assertEquals(1, cancels[0]);
+    }
 }

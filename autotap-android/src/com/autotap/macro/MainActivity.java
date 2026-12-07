@@ -867,7 +867,7 @@ public class MainActivity extends Activity implements Shz.Listener {
                 usage();
             }
         }));
-        addRow(info, valueRow("버전", null, "1.5", null));
+        addRow(info, valueRow("버전", null, "1.5.1", null));
         note("인터넷 권한이 없고, 모든 데이터는 이 기기에만 저장됩니다.");
     }
 

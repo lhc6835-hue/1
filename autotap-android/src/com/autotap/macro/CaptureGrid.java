@@ -30,7 +30,11 @@ public class CaptureGrid {
 
         void up(int pointerId, float x, float y, long t);
 
+        /** The stream of these pointers was cancelled by the system; their last positions are given. */
         void cancel();
+
+        /** One of our own injected touches landed on a tile (it should have reached the app). */
+        void injectedHit();
     }
 
     private static final float TILE_DP = 100;
@@ -145,6 +149,13 @@ public class CaptureGrid {
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
+            // Touches we inject ourselves come with device id -1. If one lands here, the tile did not
+            // step aside in time: never record it as the user's finger.
+            if (e.getDeviceId() < 0) {
+                int a = e.getActionMasked();
+                if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_POINTER_DOWN) sink.injectedHit();
+                return false;
+            }
             getLocationOnScreen(loc);
             int ox = loc[0], oy = loc[1];
             switch (e.getActionMasked()) {
@@ -174,6 +185,10 @@ public class CaptureGrid {
                     break;
                 }
                 case MotionEvent.ACTION_CANCEL:
+                    // keep what was recorded: treat the fingers as lifted where they were last seen
+                    for (int i = 0; i < e.getPointerCount(); i++) {
+                        sink.up(e.getPointerId(i), e.getX(i) + ox, e.getY(i) + oy, e.getEventTime());
+                    }
                     sink.cancel();
                     break;
             }

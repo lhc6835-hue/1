@@ -62,6 +62,7 @@ public class TapService extends AccessibilityService implements
     // capture without Shizuku: a grid of small catch windows (see CaptureGrid)
     private CaptureGrid grid;
     private TouchAssembler assembler;
+    private long injectedHitAt = -1000;
 
     // app guard: macros only run while their app is on screen
     static final String SYSTEM_UI = "#system";
@@ -477,7 +478,16 @@ public class TapService extends AccessibilityService implements
         // The overlay only draws the red frame; touches are caught by the grid (or read via Shizuku).
         recLp = params(s.x, s.y, false);
         liveActive = !sniffing && Prefs.liveForward(this);
-        if (assembler == null) assembler = new TouchAssembler(this);
+        if (assembler == null) {
+            assembler = new TouchAssembler(this);
+            assembler.setOnInjectedHit(new Runnable() {
+                @Override
+                public void run() {
+                    injectedHitAt = SystemClock.uptimeMillis();
+                    if (live != null) live.injectedTooEarly();
+                }
+            });
+        }
         assembler.reset();
         if (grid == null) grid = new CaptureGrid(this, wm, assembler);
         if (live == null) {
@@ -700,7 +710,9 @@ public class TapService extends AccessibilityService implements
         live.reset();
         // Some devices cancel a touch when its window stops being touchable mid-gesture.
         // Real-time pass-through cannot work there, so switch to forwarding after release.
-        if (SystemClock.uptimeMillis() - untouchableAt < 400) {
+        long now = SystemClock.uptimeMillis();
+        // a cancel caused by our own touch landing on the layer is handled by waiting longer instead
+        if (now - injectedHitAt > 300 && now - untouchableAt < 400) {
             Prefs.sp(this).edit().putBoolean(Prefs.LIVE_BROKEN, true).apply();
             fallBackFromLive("이 기기는 실시간 입력을 지원하지 않아 기본 방식으로 녹화합니다");
         }

@@ -10,4 +10,4 @@ rm -rf test/out && mkdir -p test/out
 javac -nowarn --release 8 -encoding UTF-8 -cp "$CP" -d test/out test/src/com/autotap/macro/*.java
 unset _JAVA_OPTIONS
 "$JAVA8" -Dfile.encoding=UTF-8 -Drobolectric.offline=true -Drobolectric.dependency.dir=test/lib \
-  -cp "test/out:$CP" org.junit.runner.JUnitCore com.autotap.macro.AppTest com.autotap.macro.LiveForwarderTest com.autotap.macro.TouchSnifferTest
+  -cp "test/out:$CP" org.junit.runner.JUnitCore com.autotap.macro.AppTest com.autotap.macro.LiveForwarderTest com.autotap.macro.TouchSnifferTest com.autotap.macro.InjectorReplayTest
